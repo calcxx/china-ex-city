@@ -154,7 +154,9 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
 /* 顶栏控件统一 38px 高；使用说明、GitHub 与保存图片靠右成组（间距收紧为 8px） */
 #topbar .btn { height: 38px; }
 #help { margin-left: auto; }
-#help + #trophy, #trophy + #repo, #trophy + #save, #repo + #save, #save + #share { margin-left: -6px; }
+#help + #trophy, #trophy + #repo, #trophy + #footprint-open, #repo + #footprint-open, #footprint-open + #save, #trophy + #save, #repo + #save, #save + #share { margin-left: -6px; }
+.footprint-btn { background: var(--l3); }
+.fp-panel-trigger { background: var(--l3) !important; font-weight: bold; }
 /* 有新解锁的成就：右上角红点 */
 #trophy { position: relative; }
 #trophy.has-new::after {
@@ -398,14 +400,14 @@ dialog[open], dialog[open]::backdrop { animation: fade-in .18s ease-out; }
   #help { margin-left: 0; }
   /* 收起时输入框透明铺满整个按钮，点哪里都能直接聚焦（也让触控目标足够大） */
   #topbar:not(.searching) .search input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-  #topbar.searching #crumb, #topbar.searching #save, #topbar.searching #help, #topbar.searching #trophy, #topbar.searching #share { display: none; }
+  #topbar.searching #crumb, #topbar.searching #save, #topbar.searching #help, #topbar.searching #trophy, #topbar.searching #share, #topbar.searching #footprint-open { display: none; }
   /* 顶栏一排放不下五个按钮：奖杯与分享竖排在保存按钮正下方（地图会自动避让，见 main.js 的 floatRect） */
   #trophy, #share { position: absolute; right: max(12px, env(safe-area-inset-right)); margin: 0 !important; }
   #trophy { top: calc(100% - 8px); }
   #share { top: calc(100% + 38px); }
   #topbar.searching .search { flex: 1; width: auto; }
-  #save { flex: none; justify-content: center; width: 38px; padding: 0; }
-  #save span { display: none; }
+  #save, #footprint-open { flex: none; justify-content: center; width: 38px; padding: 0; }
+  #save span, #footprint-open span { display: none; }
 
   /* 侧栏在底部 */
   #panel {
@@ -474,7 +476,7 @@ dialog[open], dialog[open]::backdrop { animation: fade-in .18s ease-out; }
 /* 手机、平板等触屏设备：不显示 GitHub 入口 */
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
   #repo { display: none; }
-  #repo + #save, #help + #trophy, #trophy + #repo { margin-left: 0; }
+  #repo + #save, #repo + #footprint-open, #footprint-open + #save, #help + #trophy, #trophy + #repo, #trophy + #footprint-open { margin-left: 0; }
 }
 
 /* 触屏：加大点击区域（接近 44px 的建议尺寸）；输入框至少 16px，否则 iOS 聚焦时会放大整个页面 */
@@ -521,7 +523,7 @@ dialog[open], dialog[open]::backdrop { animation: fade-in .18s ease-out; }
 #share-dialog input:disabled, #share-dialog button:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ============ 查看模式（别人的分享链接）：只读，面板变成"TA的城市制霸图"名片 ============ */
-[data-mode="view"] #trophy, [data-mode="view"] #share, [data-mode="view"] #brush,
+[data-mode="view"] #trophy, [data-mode="view"] #share, [data-mode="view"] #footprint-open, [data-mode="view"] #brush,
 [data-mode="view"] #stats .tip, [data-mode="view"] #stats .backup { display: none !important; }
 /* 只读：城市不可点，光标与悬停都不暗示可以操作 */
 [data-mode="view"] [data-view="province"] .prov.active .unit, [data-mode="view"] #city-list button, [data-mode="view"] #sansha-card { cursor: default; }
@@ -640,3 +642,131 @@ html:not([data-mode="view"]) :is(#view-head, #view-ach, #view-cta) { display: no
 .donate-code { margin: 4px 0 12px; text-align: center; }
 .donate-code img { display: block; width: 200px; height: 200px; margin: 0 auto; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
 .donate-code figcaption { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; } /* 与分享弹窗的提示框同款 */
+
+/* ============ 足迹自动导入弹窗（GPX / CSV / FWSS） ============ */
+#footprint-dialog {
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(88dvh, 840px);
+  padding: 0;
+  overflow: hidden;
+}
+#footprint-dialog[open] { display: flex; flex-direction: column; }
+.fp-wrap { display: flex; flex-direction: column; max-height: min(88dvh, 840px); padding: 16px 18px 14px; gap: 12px; overflow: hidden; }
+.fp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex: none; }
+.fp-head h2 { margin: 0; font-size: 20px; }
+.fp-privacy { margin: 2px 0 0 !important; font-size: 12px !important; color: var(--muted); }
+.fp-close-btn {
+  flex: none; width: 32px; height: 32px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff;
+  font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+}
+.fp-close-btn:hover { background: var(--soft); }
+
+.fp-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 28px 18px; text-align: center; cursor: pointer;
+  border: 2px dashed var(--ink); border-radius: 10px; background: var(--soft);
+  transition: background .15s, border-color .15s;
+}
+.fp-dropzone:hover, .fp-dropzone.dragover { background: #fff8dc; border-style: solid; }
+.fp-dropzone svg { width: 32px; height: 32px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fp-dropzone strong { font-size: 15px; }
+.fp-dropzone span { font-size: 12px; color: var(--muted); max-width: 44em; }
+
+.fp-progress { padding: 14px 12px; background: var(--soft); border: 1.5px solid var(--divider); border-radius: 8px; }
+.fp-progress-track { height: 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
+.fp-progress-bar { height: 100%; width: 0; background: var(--l3); transition: width .12s linear; }
+.fp-progress p { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+.fp-error {
+  margin: 0; padding: 8px 12px; border: 1.5px solid var(--danger); border-radius: 8px;
+  background: #fff1ee; color: var(--danger); font-size: 13px;
+}
+
+.fp-results { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; overflow: hidden; }
+.fp-file-summary { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 12px; flex: none; }
+.fp-file-pill { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.fp-file-pill b { color: var(--ink); word-break: break-all; }
+.fp-file-pill span { color: var(--muted); }
+.fp-perf-line { color: var(--muted); font-size: 11px; }
+
+.fp-fwss-notice {
+  padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff8dc;
+  font-size: 12px; line-height: 1.45; color: var(--ink); flex: none;
+}
+
+.fp-rules-box {
+  padding: 8px 10px; border: 1.5px solid var(--divider); border-radius: 8px; background: var(--paper);
+  display: flex; flex-direction: column; gap: 6px; flex: none;
+}
+.fp-rules-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.fp-presets { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.fp-presets button {
+  padding: 2px 9px; border: 1.5px solid var(--ink); border-radius: 5px; background: #fff; font-size: 12px; color: var(--ink);
+}
+.fp-presets button.active { background: var(--ink); color: #fff; }
+.fp-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+.fp-rules-details summary { font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+.fp-rules-note { margin: 6px 0 !important; font-size: 12px !important; color: var(--muted); line-height: 1.45; }
+.fp-thresh-grid { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; }
+.fp-thresh-grid label { display: inline-flex; align-items: center; gap: 4px; }
+.fp-thresh-grid input {
+  width: 62px; padding: 2px 5px; border: 1.5px solid var(--ink); border-radius: 5px;
+  font: inherit; font-size: 12px; background: #fff;
+}
+
+.fp-list-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none; }
+.fp-filter-bar { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+.fp-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; font-size: 12px;
+}
+.fp-chip i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--ink); background: var(--c); }
+.fp-chip.active { background: var(--ink); color: #fff; }
+.fp-search {
+  width: 150px; padding: 4px 8px; border: 1.5px solid var(--ink); border-radius: 6px;
+  font: inherit; font-size: 12px; background: #fff;
+}
+
+.fp-list {
+  flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1.5px solid var(--divider); border-radius: 8px; background: #fff;
+}
+.fp-empty { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+.fp-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border-bottom: 1px solid var(--soft);
+}
+.fp-row:last-child { border-bottom: 0; }
+.fp-row.skipped { opacity: .55; }
+.fp-row-info { min-width: 0; flex: 1; }
+.fp-row-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 14px; }
+.fp-prov { font-size: 11px; color: var(--muted); }
+.fp-edited { font-size: 11px; padding: 0 5px; border-radius: 4px; background: var(--l3); border: 1px solid var(--ink); }
+.fp-row-reason { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.fp-row-btns { display: flex; gap: 3px; flex: none; }
+.fp-lv-btn {
+  width: 26px; height: 24px; padding: 0; border: 1.5px solid var(--divider); border-radius: 5px;
+  background: #fff; font-size: 11px; color: var(--muted);
+}
+.fp-lv-btn.active {
+  border-color: var(--ink); background: var(--c); color: var(--ink); font-weight: bold;
+  box-shadow: 1px 1.5px 0 var(--shadow);
+}
+
+.fp-merge-box {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 7px 10px;
+  border-radius: 8px; background: var(--soft); font-size: 12px; color: var(--muted); flex: none;
+}
+.fp-merge-box label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.fp-merge-box b { color: var(--ink); }
+
+.fp-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; padding-top: 2px; }
+.fp-actions-right { display: flex; gap: 8px; margin-left: auto; }
+
+@media (max-width: 700px) {
+  .fp-wrap { padding: 12px 12px 10px; gap: 8px; }
+  .fp-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .fp-row-btns { justify-content: flex-end; }
+  .fp-lv-btn { width: 32px; height: 28px; font-size: 12px; }
+  .fp-search { width: 100%; }
+}

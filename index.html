@@ -68,9 +68,13 @@
     <button id="trophy" class="btn icon-btn" type="button" aria-label="成就" title="成就">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 20h8"/></svg>
     </button>
-    <a id="repo" class="btn icon-btn" href="https://github.com/IdealistYu/china-ex-city" target="_blank" rel="noopener" aria-label="GitHub 代码仓库" title="GitHub 代码仓库">
+    <a id="repo" class="btn icon-btn" href="https://github.com/calcxx/china-ex-city" target="_blank" rel="noopener" aria-label="GitHub 代码仓库" title="GitHub 代码仓库">
       <svg class="solid" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     </a>
+    <button id="footprint-open" class="btn footprint-btn" type="button" aria-label="导入足迹轨迹" title="从 GPX / CSV / FWSS 足迹文件自动识别城市与等级">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5"/></svg>
+      <span>足迹导入</span>
+    </button>
     <button id="save" class="btn primary" aria-label="保存全国图" title="保存全国图">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg>
       <span>保存全国图</span>
@@ -114,6 +118,7 @@
       <p class="tip">点击省份进入，给去过的城市标记等级</p>
       <div class="backup">
         <span>数据只保存在本浏览器</span>
+        <button id="footprint-open-panel" type="button" class="fp-panel-trigger" title="从 GPX / CSV / FWSS 轨迹自动识别并分级">足迹导入</button>
         <button id="export-data" type="button" title="导出为 JSON 文件，可在本地编辑后再导入">导出</button>
         <button id="import-data" type="button" title="从 JSON 文件导入">导入</button>
         <button id="clear-data" type="button" title="清空全部标记">清空</button>
@@ -228,6 +233,88 @@
         <button value="clear" class="btn danger">清空</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- GPX / CSV / FWSS 足迹自动导入对话框 -->
+  <dialog id="footprint-dialog" aria-labelledby="fp-title">
+    <div class="fp-wrap">
+      <div class="fp-head">
+        <div>
+          <h2 id="fp-title">自动导入足迹</h2>
+          <p class="fp-privacy">100% 浏览器本地解析，轨迹文件不会上传到任何服务器</p>
+        </div>
+        <button type="button" id="fp-close" class="fp-close-btn" aria-label="关闭">×</button>
+      </div>
+
+      <div id="fp-dropzone" class="fp-dropzone" role="button" tabindex="0" aria-label="选择或拖拽足迹文件">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m-4.5 4.5L12 5l4.5 4.5M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+        <strong>点击选择或拖拽 GPX / CSV / FWSS 足迹文件到此处</strong>
+        <span>支持常见足迹 App 导出的 GPX、CSV（自动识别坐标/时间/速度/海拔列）及世界迷雾 .fwss 快照，可一次多选合并</span>
+        <input id="fp-file-input" type="file" multiple accept=".gpx,.csv,.tsv,.txt,.xml,.fwss,.zip" hidden>
+      </div>
+
+      <div id="fp-progress" class="fp-progress" hidden>
+        <div class="fp-progress-track"><div id="fp-progress-bar" class="fp-progress-bar"></div></div>
+        <p id="fp-progress-text"></p>
+      </div>
+
+      <p id="fp-error" class="fp-error" hidden></p>
+
+      <div id="fp-results" class="fp-results" hidden>
+        <div id="fp-file-summary" class="fp-file-summary"></div>
+
+        <div id="fp-fwss-notice" class="fp-fwss-notice" hidden>
+          已识别世界迷雾（.fwss）快照：该格式仅记录地理迷雾覆盖范围、不含时间戳与停留时长，因此仅由 .fwss 覆盖的城市将统一标记为「路过（1分）」；如与 GPX / CSV 同时导入将自动合并，也可在下方列表中手动调整等级。
+        </div>
+
+        <div class="fp-rules-box">
+          <div class="fp-rules-top">
+            <div class="fp-presets" role="group" aria-label="分级严格度预设">
+              <span>分级预设</span>
+              <button type="button" data-fp-preset="standard" class="active" aria-pressed="true">标准</button>
+              <button type="button" data-fp-preset="strict" aria-pressed="false">严格</button>
+              <button type="button" data-fp-preset="relaxed" aria-pressed="false">宽松</button>
+            </div>
+            <label class="fp-check"><input type="checkbox" id="fp-ignore-flights" checked> 自动过滤航线（高空/高速不计入）</label>
+          </div>
+
+          <details class="fp-rules-details">
+            <summary>自定义分级阈值与判定规则说明</summary>
+            <p class="fp-rules-note">
+              轨迹不含主观标签，系统按北京时间（UTC+8）驻留过夜天数与低速活动时长（≤ 12.6 km/h，自动过滤夜间过境列车与航线）自动推导五级分类，并支持在下方逐城微调：
+            </p>
+            <div class="fp-thresh-grid">
+              <label>居住（5分）过夜 ≥ <input type="number" id="fp-th-lived" min="1" max="3650" step="10"> 晚</label>
+              <label>短居（4分）过夜 ≥ <input type="number" id="fp-th-short" min="1" max="365" step="5"> 晚</label>
+              <label>有效过夜（23:00–06:00 驻留）≥ <input type="number" id="fp-th-night-h" min="1.5" max="7" step="0.5"> 小时</label>
+              <label>游玩（3分）单日慢速 ≥ <input type="number" id="fp-th-travel" min="15" max="1440" step="15"> 分钟（或过夜 ≥ 2 晚）</label>
+              <label>出差/短停（2分）单日慢速 ≥ <input type="number" id="fp-th-brief" min="5" max="480" step="5"> 分钟（或短停 1 晚）</label>
+            </div>
+          </details>
+        </div>
+
+        <div class="fp-list-tools">
+          <div id="fp-filter-bar" class="fp-filter-bar"></div>
+          <input type="search" id="fp-search" class="fp-search" placeholder="搜索城市、省份或拼音" autocomplete="off">
+        </div>
+
+        <div id="fp-list" class="fp-list"></div>
+
+        <div class="fp-merge-box" role="radiogroup" aria-label="合并方式">
+          <label><input type="radio" name="fp-merge" value="merge" checked> <b>智能合并</b>（保留现有标记，同一城市取较高等级）</label>
+          <label><input type="radio" name="fp-merge" value="fill"> <b>仅填充空白</b>（只标记目前未去过的城市）</label>
+          <label><input type="radio" name="fp-merge" value="replace"> <b>覆盖全部</b>（清空现有标记，仅保留本次结果）</label>
+        </div>
+      </div>
+
+      <div class="fp-actions">
+        <button type="button" id="fp-reset" class="btn" hidden>重选文件</button>
+        <div class="fp-actions-right">
+          <button type="button" id="fp-cancel" class="btn">取消</button>
+          <button type="button" id="fp-apply" class="btn primary" disabled>应用到地图</button>
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>

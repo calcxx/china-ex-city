@@ -15,6 +15,7 @@ import { createLocator } from './locator.js';
 import { openPicker, closePicker, isPickerOpen, pickerContains } from './picker.js';
 import { setExportTarget } from './image-ui.js';
 import './backup-ui.js';
+import { initFootprintUI } from './footprint-ui.js';
 import { ACHIEVEMENTS_HASH } from './achievements-ui.js';
 import './share-ui.js';
 import './donate-ui.js';
@@ -31,8 +32,10 @@ const PROV_LABEL_ZOOM = 2; // 全国视图放大到几倍后显示省名、换�
 const MAX_ZOOM = { country: 12, province: 4 }; // 相对 home 视图的最大放大倍数
 
 // ---------- 初始化 ----------
-// Vercel Web Analytics
-inject();
+// 仅在原 Vercel 域名启用 Vercel Web Analytics，避免自部署时 /_vercel/insights 404
+if (location.hostname.endsWith('loveyou.moe') || location.hostname.endsWith('.vercel.app')) {
+  inject();
+}
 
 for (const l of LEVELS) if (l.value) root.style.setProperty(`--l${l.value}`, l.color);
 
@@ -589,6 +592,7 @@ onChange((code, level) => {
 });
 
 // ---------- 启动 ----------
+initFootprintUI();
 renderStats();
 root.dataset.view = 'country';
 svg.setAttribute('viewBox', countryFit().join(' '));
