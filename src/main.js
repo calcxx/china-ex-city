@@ -326,6 +326,8 @@ const flyTo = async () => {
 const enterProvince = async code => {
   const p = provinceByCode.get(code);
   if (!p || p.single) return showCountry();
+  // 进入省视图时按需注册完整得意黑分块字体（确保台湾 22 县市等地名无缺字回退）
+  import('./fonts/name.css').catch(() => {});
   activeProvince = code;
   closePicker();
   for (const g of svg.querySelectorAll('[data-province]')) g.classList.toggle('active', g.dataset.province === code);

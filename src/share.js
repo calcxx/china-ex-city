@@ -45,6 +45,15 @@ const CODES_V1 = [
   '820000',
 ].join(' ').split(' ');
 
+// V2：台湾细分为现行 22 个第一层级地方自治团体（6 直辖市 + 3 市 + 13 县），共 391 个单位
+const TW_CODES = [
+  '710100', '710200', '710300', '710400', '710500', '710600',
+  '710700', '710800', '710900',
+  '711000', '711100', '711200', '711300', '711400', '711500', '711600',
+  '711700', '711800', '711900', '712000', '712100', '712200',
+];
+const CODES_V2 = CODES_V1.flatMap(c => (c === '710000' ? TW_CODES : [c]));
+
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 const bytesToB64 = bytes => {
@@ -57,61 +66,62 @@ const b64ToBytes = s => {
   return Uint8Array.from(bin, c => c.charCodeAt(0));
 };
 
-const encodeDense = levels => {
+const encodeDense = (levels, codes = CODES_V2) => {
   let n = 0n;
-  for (const code of CODES_V1) n = n * 6n + BigInt(levels[code] ?? 0);
+  for (const code of codes) n = n * 6n + BigInt(levels[code] ?? 0);
   const bytes = [];
   while (n > 0n) { bytes.unshift(Number(n & 255n)); n >>= 8n; }
   return bytesToB64(bytes);
 };
-const decodeDense = s => {
+const decodeDense = (s, codes) => {
   let n = 0n;
   for (const b of b64ToBytes(s)) n = (n << 8n) | BigInt(b);
   const levels = {};
-  for (let i = CODES_V1.length - 1; i >= 0; i--) {
+  for (let i = codes.length - 1; i >= 0; i--) {
     const lv = Number(n % 6n);
     n /= 6n;
-    if (lv) levels[CODES_V1[i]] = lv;
+    if (lv) levels[codes[i]] = lv;
   }
   if (n !== 0n) throw new Error('数据超出范围');
   return levels;
 };
 
-const encodeSparse = levels => CODES_V1.map((code, i) => {
+const encodeSparse = (levels, codes = CODES_V2) => codes.map((code, i) => {
   const lv = levels[code];
   if (!lv) return '';
-  const v = (i << 3) | (lv - 1); // 12 位
+  const v = (i << 3) | (lv - 1); // 12 位（最多支持 512 个城市）
   return B64[v >> 6] + B64[v & 63];
 }).join('');
-const decodeSparse = s => {
+const decodeSparse = (s, codes) => {
   if (s.length % 2) throw new Error('长度不对');
   const levels = {};
   for (let i = 0; i < s.length; i += 2) {
     const a = B64.indexOf(s[i]), b = B64.indexOf(s[i + 1]);
     if (a < 0 || b < 0) throw new Error('非法字符');
     const v = (a << 6) | b, idx = v >> 3, lv = (v & 7) + 1;
-    if (idx >= CODES_V1.length || lv > 5) throw new Error('数据超出范围');
-    levels[CODES_V1[idx]] = lv;
+    if (idx >= codes.length || lv > 5) throw new Error('数据超出范围');
+    levels[codes[idx]] = lv;
   }
   return levels;
 };
 
 export const cleanName = name => [...(name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim()].slice(0, MAX_NAME).join('');
 
-// levels：{ 代码: 等级 }；返回 hash（含 #/s/ 前缀）
+// levels：{ 代码: 等级 }；返回 hash（含 #/s/ 前缀），使用 V2 编码（391 个单位）
 export const encodeShare = (levels, name = '') => {
-  const dense = '1d' + encodeDense(levels), sparse = '1s' + encodeSparse(levels);
+  const dense = '2d' + encodeDense(levels, CODES_V2), sparse = '2s' + encodeSparse(levels, CODES_V2);
   const nick = cleanName(name);
   return SHARE_PREFIX + (sparse.length <= dense.length ? sparse : dense)
     + (nick ? '.' + bytesToB64(new TextEncoder().encode(nick)) : '');
 };
 
-// 从 hash 解出 { levels, name, key }（key：不含省份后缀的分享部分，用于在查看模式里拼省份网址）；不是分享链接或已损坏返回 null
+// 从 hash 解出 { levels, name, key }；同时兼容旧版 1d/1s 与新版 2d/2s
 export const decodeShare = hash => {
-  const m = hash.match(/^#\/s\/(1[ds])([A-Za-z0-9_-]*)(?:\.([A-Za-z0-9_-]+))?(?:\/\d{6})?$/);
+  const m = hash.match(/^#\/s\/([12][ds])([A-Za-z0-9_-]*)(?:\.([A-Za-z0-9_-]+))?(?:\/\d{6})?$/);
   if (!m) return null;
   try {
-    const levels = m[1] === '1d' ? decodeDense(m[2]) : decodeSparse(m[2]);
+    const codes = m[1][0] === '1' ? CODES_V1 : CODES_V2;
+    const levels = m[1][1] === 'd' ? decodeDense(m[2], codes) : decodeSparse(m[2], codes);
     const name = m[3] ? cleanName(new TextDecoder('utf-8', { fatal: true }).decode(b64ToBytes(m[3]))) : '';
     return { levels, name, key: `${SHARE_PREFIX}${m[1]}${m[2]}${m[3] ? '.' + m[3] : ''}` };
   } catch {

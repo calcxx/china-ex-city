@@ -7,7 +7,7 @@ import { esc } from './dom.js';
 
 const SCALE = 2;
 // 导出图的字体（单省图 export-province.js 共用）
-export const FONT = `'CityEx Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif`;
+export const FONT = `'CityEx Sans','CityEx Name','CityEx Fallback','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif`;
 
 export const BG = '#f3efe6';
 // 外框：图片整体做成一张卡片（深色描边、圆角、硬投影），外面留一圈白色底，放在浅色界面里几乎看不出来
@@ -109,7 +109,11 @@ const roundRect = (ctx, x, y, w, h, r) => {
 // padding：卡片内侧留白（SVG 单位）。图片总尺寸保持 W×H，内容按比例缩小放进卡片
 export const rasterize = async (text, W, H, scale, filename, { padding = 0 } = {}) => {
   const { svg, ops, chars } = extractText(text);
-  await document.fonts.load(`16px 'CityEx Sans'`, chars); // 确保页面字体已就绪
+  await import('./fonts/name.css').catch(() => {});
+  await Promise.all([
+    document.fonts.load(`16px 'CityEx Sans'`, chars),
+    document.fonts.load(`16px 'CityEx Name'`, chars),
+  ]); // 确保页面字体（含完整得意黑分块）已就绪
   const img = new Image();
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   await new Promise((resolve, reject) => {

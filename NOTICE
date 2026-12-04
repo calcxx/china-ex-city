@@ -9,4 +9,5 @@ own terms:
   clause. Licensed under the SIL Open Font License 1.1; see public/fonts/OFL.txt.
 - src/map-data.json, src/map-fine.json: derived from boundary data published by
   Alibaba DataV GeoAtlas (https://datav.aliyun.com/portal/school/atlas/area_selector),
-  which remains subject to its provider's terms.
+  which remains subject to its provider's terms; Taiwan 22-county/city boundaries
+  are derived from taiwan-atlas (MIT License, based on Taiwan MOI Open Data).

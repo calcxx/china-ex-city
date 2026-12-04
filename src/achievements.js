@@ -46,7 +46,7 @@ const DEFS = [
   { id: 'c100', cat: 'count', tier: 'gold', name: '百城之旅', desc: '去过 100 座城市', goal: 100, of: c => c.visited },
   { id: 'c200', cat: 'count', tier: 'gold', name: '行万里路', desc: '去过 200 座城市', goal: 200, of: c => c.visited },
   { id: 'c300', cat: 'count', tier: 'gold', name: '城市收藏家', desc: '去过 300 座城市', goal: 300, of: c => c.visited },
-  { id: 'c370', cat: 'count', tier: 'legend', name: '全国制霸', desc: '去过全部 370 座城市', goal: 370, of: c => c.visited },
+  { id: 'c370', cat: 'count', tier: 'legend', name: '全国制霸', desc: `去过全部 ${units.length} 座城市`, goal: units.length, of: c => c.visited },
 
   // 省份
   { id: 'p10', cat: 'province', tier: 'bronze', name: '跨省旅行', desc: '在 10 个省级行政区留下足迹', goal: 10, of: c => c.litProvinces.size },
@@ -67,7 +67,7 @@ const DEFS = [
 
   // 地理
   { id: 'g-muni', cat: 'geo', tier: 'silver', name: '直辖市巡礼', desc: '去过北京、天津、上海、重庆', goal: 4, of: count(MUNICIPALITIES) },
-  { id: 'g-hmt', cat: 'geo', tier: 'gold', name: '港澳台之旅', desc: '去过香港、澳门、台湾', goal: 3, of: count(HMT) },
+  { id: 'g-hmt', cat: 'geo', tier: 'gold', name: '港澳台之旅', desc: '去过香港、澳门、台湾', goal: 3, of: provincesLit(HMT) },
   { id: 'g-cap10', cat: 'geo', tier: 'bronze', name: '省会打卡', desc: '去过 10 个省会城市', goal: 10, of: count(CAPITALS) },
   { id: 'g-cap', cat: 'geo', tier: 'gold', name: '省会全收集', desc: '去过全部 27 个省会城市', goal: 27, of: count(CAPITALS) },
   { id: 'g-ext', cat: 'geo', tier: 'gold', name: '东西南北', desc: '去过四极所在的城市：佳木斯、克孜勒苏、三沙、大兴安岭', goal: 4, of: count(EXTREMES) },
@@ -81,7 +81,7 @@ const DEFS = [
   { id: 's100', cat: 'score', tier: 'bronze', name: '百分选手', desc: '总分达到 100 分', goal: 100, of: c => c.score },
   { id: 's500', cat: 'score', tier: 'silver', name: '高分玩家', desc: '总分达到 500 分', goal: 500, of: c => c.score },
   { id: 's1000', cat: 'score', tier: 'gold', name: '千分大师', desc: '总分达到 1000 分', goal: 1000, of: c => c.score },
-  { id: 's1850', cat: 'score', tier: 'legend', name: '彭祖再世', desc: '恭喜您活到了370岁！', goal: 1850, of: c => c.score, egg: true }, // 与等级类成就互斥（全部居住时其他等级为 0），只作彩蛋
+  { id: 's1850', cat: 'score', tier: 'legend', name: '彭祖再世', desc: `恭喜您活到了${units.length}岁！`, goal: units.length * 5, of: c => c.score, egg: true }, // 与等级类成就互斥（全部居住时其他等级为 0），只作彩蛋
 ];
 
 // 推算所需的汇总数据

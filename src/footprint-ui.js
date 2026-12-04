@@ -322,7 +322,7 @@ export function initFootprintUI() {
     applyBtn.disabled = true;
     progressBox.hidden = false;
     progressBar.style.width = '4%';
-    progressText.textContent = '正在准备中国 370 城精细边界索引…';
+    progressText.textContent = '正在准备全国 391 城精细边界索引…';
 
     try {
       await ensureWorker();

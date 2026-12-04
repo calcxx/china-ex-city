@@ -179,7 +179,12 @@ const finalize = svgText => {
 export const exportProvinceImage = async (code, levels) => {
   const fine = await loadFine();
   const prov = provinceByCode.get(code);
-  await document.fonts.load(`92px 'CityEx Sans'`, `${prov.short}制霸全`);
+  const labelChars = unitsOf(code).map(u => u.short).join('');
+  await import('./fonts/name.css').catch(() => {});
+  await Promise.all([
+    document.fonts.load(`92px 'CityEx Sans'`, `${prov.short}制霸全${labelChars}`),
+    document.fonts.load(`30px 'CityEx Name'`, `${prov.short}制霸全${labelChars}`),
+  ]);
   const text = finalize(buildSvg(code, levels, fine));
   return rasterize(text, W, H, SCALE, `城市制霸-${prov.short}.png`);
 };
