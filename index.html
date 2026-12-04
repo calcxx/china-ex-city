@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-view="country">
+<head>
+  <meta charset="UTF-8">
+  <!-- 打开别人的分享链接（#/s/…）时，在首次绘制前就切到查看模式的样式，避免先显示普通界面再跳变 -->
+  <script>if (location.hash.startsWith('#/s/')) document.documentElement.dataset.mode = 'view';</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>城市制霸 - 标记你去过的中国城市，生成城市足迹地图</title>
+  <meta name="description" content="标记你去过的每一座中国城市，按居住、住宿、游玩、休息、路过给城市上色，生成你的城市足迹地图">
+  <meta name="keywords" content="城市制霸,中国制霸,足迹地图,去过的城市,旅行足迹,城市打卡,中国地图涂色,旅行地图生成">
+  <meta name="theme-color" content="#f3efe6">
+  <!-- 结构化数据：让搜索引擎识别为免费的网页工具 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "城市制霸",
+    "url": "https://cn-footprint.pages.dev/",
+    "description": "在中国地图上标记你去过的 391 座城市（含台湾现行 22 县市），按居住、住宿、游玩、休息、路过上色，生成全国或单省的城市足迹地图。",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "zh-CN",
+    "image": "https://cn-footprint.pages.dev/og.jpg",
+    "featureList": ["全国与省两级地图标记 391 座城市（含台湾 22 县市）", "支持 GPX / CSV / FWSS 足迹自动导入与智能分级", "五个等级上色并自动计分", "导出全国足迹图与单省制霸图", "33 个收集成就", "链接分享足迹地图", "数据只存本机，支持 JSON 备份"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+  }
+  </script>
+  <!-- 分享预览（微信、QQ、微博、Telegram、X 等读取；图片须为完整网址） -->
+  <link rel="canonical" href="https://cn-footprint.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="城市制霸">
+  <meta property="og:url" content="https://cn-footprint.pages.dev/">
+  <meta property="og:title" content="城市制霸 · 标记你去过的每一座中国城市">
+  <meta property="og:description" content="391 座城市（含台湾 22 县市），按居住、住宿、游玩、休息、路过涂色，一键生成你的城市足迹地图。">
+  <meta property="og:image" content="https://cn-footprint.pages.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="城市制霸：一张标记了去过城市的中国地图">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="城市制霸 · 标记你去过的每一座中国城市">
+  <meta name="twitter:description" content="391 座城市（含台湾 22 县市），按居住、住宿、游玩、休息、路过涂色，一键生成你的城市足迹地图。">
+  <meta name="twitter:image" content="https://cn-footprint.pages.dev/og.jpg">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="./icon-96.png" sizes="96x96" type="image/png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <!-- 字体尽早加载，避免首屏先用系统字体再闪一下 -->
+  <link rel="preload" href="./assets/cityex-sans-DH8yFodE.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" crossorigin src="./assets/index-An5Y4Lmo.js"></script>
+  <style>@font-face{font-family:CityEx Sans;src:url(./assets/cityex-sans-DH8yFodE.woff2)format("woff2");font-display:swap}@font-face{font-family:CityEx Fallback;src:local(PingFang SC),local(PingFangSC-Regular),local(Microsoft YaHei),local(Hiragino Sans GB),local(Noto Sans CJK SC),local(NotoSansCJKsc-Regular),local(Noto Sans SC),local(Source Han Sans SC);size-adjust:80%}:root{--bg:#f3efe6;--land:#fff;--ink:#222;--muted:#6b665c;--panel:#ffffffeb;--paper:#fbf9f4;--soft:#f7f4ee;--scrim:#14120eb8;--shadow:#0000001f;--focus:#3b82f6;--accent:#e0402a;--danger:#b4452f;--line-city:#d8d2c4;--line-city-active:#cfc8b8;--line-province:#222;--divider:var(--line-city);--dim:#f5f2eb;--dim-line:#e7e2d7;--font-system:-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;--font-name:"CityEx Name", var(--font-system);--font:"CityEx Sans", "CityEx Name", "CityEx Fallback", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;--panel-w:264px;--gap:16px;--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}html{touch-action:pan-x pan-y;overscroll-behavior:none}body{overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:progress;opacity:.7}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.noscript{text-align:center;max-width:36em;margin:30vh auto 0;padding:0 16px;line-height:1.7}.noscript h1{margin:0 0 12px;font-size:22px}[data-busy]{cursor:wait}[data-busy] body{pointer-events:none}.btn{white-space:nowrap;border:2px solid var(--ink);box-shadow:2px 3px 0 var(--shadow);background:#fff;border-radius:6px;align-items:center;gap:6px;padding:6px 12px;display:inline-flex}.btn.primary{background:var(--ink);color:#fff}.btn.danger{background:var(--l5)}.btn{transition:transform .1s,box-shadow .1s}.btn svg{fill:none;stroke:currentColor;stroke-width:2.2px;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}.btn svg.solid{fill:currentColor;stroke:none}.btn{color:var(--ink);text-decoration:none}.icon-btn{justify-content:center;width:38px;padding:0}#brush button,#city-list button,.loc-grid button,.loc-head button,.loc-list button,.backup button{border:1.5px solid var(--ink);background:var(--c,#fff);border-radius:5px}dialog{border:2px solid var(--ink);width:min(420px,100vw - 32px);color:var(--ink);box-shadow:3px 5px 0 var(--shadow);background:#fff;border-radius:12px;padding:18px 18px 16px}dialog::backdrop{background:#22222259}dialog h2{margin:0 0 10px;font-size:20px}dialog p{margin:0 0 10px;font-size:14px}dialog .skipped{color:var(--danger);max-height:6em;font-size:13px;overflow-y:auto}dialog .modes{background:var(--soft);color:var(--muted);border-radius:8px;margin:0 0 14px;padding:10px 12px;font-size:13px;list-style:none}dialog .modes li+li{margin-top:4px}dialog .modes b{color:var(--ink);margin-right:8px}dialog textarea{resize:vertical;border:1.5px solid var(--divider);border-radius:6px;width:100%;margin-bottom:12px;padding:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}dialog .actions{justify-content:flex-end;gap:8px;display:flex}#toast{z-index:30;left:50%;bottom:max(24px, env(safe-area-inset-bottom));background:var(--ink);color:#fff;max-width:calc(100vw - 32px);box-shadow:3px 5px 0 var(--shadow);border-radius:8px;padding:8px 14px;font-size:14px;position:fixed;transform:translate(-50%)}#stage{position:fixed;inset:0}#map{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;width:100%;height:100%;display:block}.locator-body,#city-list,#brush .options,dialog{overscroll-behavior:contain}#topbar{z-index:3;padding:max(12px, env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) 16px max(var(--gap), env(safe-area-inset-left));pointer-events:none;background:linear-gradient(var(--bg) 60%, color-mix(in srgb, var(--bg) 0%, transparent));align-items:center;gap:14px;display:flex;position:fixed;top:0;left:0;right:0}#topbar>*{pointer-events:auto}#crumb{white-space:nowrap;align-items:baseline;gap:6px;min-width:0;display:flex}.crumb-root{letter-spacing:1px;background:0 0;border:0;padding:0;font-size:26px;font-weight:700}#crumb-province{align-items:baseline;gap:6px;min-width:0;font-size:22px;display:inline-flex}#crumb-province .sep{color:var(--muted)}.crumb-leaf{font:inherit;text-overflow:ellipsis;white-space:nowrap;background:0 0;border:0;padding:0;font-weight:700;overflow:hidden}[data-view=province] .crumb-root{color:var(--muted);font-size:20px}.search{border:2px solid var(--ink);min-width:0;height:38px;color:var(--muted);cursor:text;background:#fff;border-radius:8px;flex:0 300px;align-items:center;gap:8px;padding:0 12px;display:flex}.search svg{fill:none;stroke:currentColor;stroke-width:2.2px;stroke-linecap:round;flex:none;width:18px;height:18px}.search input{min-width:0;font:inherit;color:var(--ink);background:0 0;border:0;outline:none;flex:1}.search input::placeholder{color:var(--muted)}.search.open{box-shadow:0 0 0 3px var(--l3);color:var(--ink)}#topbar .btn{height:38px}#help{margin-left:auto}#help+#trophy,#trophy+#repo,#trophy+#footprint-open,#repo+#footprint-open,#footprint-open+#save,#trophy+#save,#repo+#save,#save+#share{margin-left:-6px}.footprint-btn{background:var(--l3)}.fp-panel-trigger{font-weight:700;background:var(--l3)!important}#trophy{position:relative}#trophy.has-new:after{content:"";border:2px solid var(--ink);background:var(--l5);border-radius:50%;width:10px;height:10px;position:absolute;top:-5px;right:-5px}#help .dot{fill:currentColor;stroke:none}#panel{z-index:2;top:72px;right:max(var(--gap), env(safe-area-inset-right));width:var(--panel-w);max-height:calc(100vh - 72px - var(--gap));max-height:calc(100dvh - 72px - var(--gap));border:2px solid var(--ink);background:var(--panel);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:10px;flex-direction:column;display:flex;position:fixed;overflow:hidden;box-shadow:3px 5px #00000014}#panel section{flex-direction:column;gap:12px;min-height:0;padding:14px;display:flex}.score-line{justify-content:space-between;align-items:baseline;gap:8px;display:flex}.score b{font-size:40px;line-height:1}.score span{color:var(--muted);margin-left:4px}#visited{color:var(--muted);font-size:14px}#visited b{color:var(--ink)}#level-stats{flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;display:flex}#level-stats li{grid-template-columns:16px 1fr auto;align-items:center;gap:8px;display:grid}#level-stats i{background:var(--c);border:1.5px solid var(--ink);border-radius:4px;width:16px;height:16px}#level-stats small{color:var(--muted);margin-left:6px;font-size:12px}#level-stats b{font-size:16px}.tip{border-top:1.5px dashed var(--divider);color:var(--muted);margin:0;padding-top:10px;font-size:13px}.panel-handle{display:none}.backup{color:var(--muted);flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;display:flex}.backup span{width:100%}.backup button{min-height:24px;color:var(--ink);padding:2px 8px;font-size:12px}.province-head{flex-direction:column;gap:2px;display:flex}.province-head h2{margin:0;font-size:22px}#province-progress{color:var(--muted);font-size:14px}#brush{flex-direction:column;gap:6px;font-size:13px;display:flex}#brush .label{white-space:nowrap;color:var(--muted);flex:none}#brush .label small{opacity:.8;margin-left:6px;font-size:12px}#brush .options,#city-list{flex-wrap:wrap;gap:5px;display:flex}#brush button,#city-list button{padding:3px 7px;font-size:13px}#brush button.active{outline:3px solid var(--ink);outline-offset:1px}#city-list{border-top:1.5px dashed var(--divider);align-content:flex-start;padding-top:10px;overflow-y:auto}#sansha-card{z-index:2;border:2px solid var(--ink);background:var(--paper);width:128px;box-shadow:3px 5px 0 var(--shadow);border-radius:10px;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;display:flex;position:fixed}#sansha-card svg{aspect-ratio:150/181;width:100%;display:block}#sansha-card .land{fill:var(--dim);stroke:var(--dim-line);stroke-width:.4px}#sansha-card .sansha{stroke:var(--ink);stroke-width:1.2px}#sansha-card .jd{stroke-width:.5px;vector-effect:none}#sansha-card .name{border:1.5px solid var(--ink);background:#fff;border-radius:6px;padding:0 10px;font-size:15px;font-weight:700}#sansha-card:has(.sansha[data-level="5"]) .name{background:var(--l5)}#sansha-card:has(.sansha[data-level="4"]) .name{background:var(--l4)}#sansha-card:has(.sansha[data-level="3"]) .name{background:var(--l3)}#sansha-card:has(.sansha[data-level="2"]) .name{background:var(--l2)}#sansha-card:has(.sansha[data-level="1"]) .name{background:var(--l1)}#sansha-card .caption{color:var(--muted);font-size:11px}#locator{z-index:5;border:2px solid var(--ink);width:380px;max-height:min(72vh,640px);box-shadow:3px 6px 0 var(--shadow);background:#fff;border-radius:8px;flex-direction:column;display:flex;position:fixed;top:60px;left:16px;overflow:hidden}.locator-body{padding:10px 10px 12px;overflow-y:auto}.locator-body section+section{margin-top:8px}.locator-body h3{color:var(--muted);margin:4px 0;font-size:13px;font-weight:400}.loc-grid{flex-wrap:wrap;gap:6px;display:flex}.loc-grid button{align-items:baseline;gap:4px;padding:4px 8px;font-size:14px;display:inline-flex}.loc-grid small,.loc-list small{color:var(--muted);font-size:11px}.loc-head{background:#fff;align-items:center;gap:8px;padding:2px 0 8px;display:flex;position:sticky;top:0}.loc-head b{flex:1;font-size:17px}.loc-head button{padding:3px 8px;font-size:13px}.loc-list{flex-direction:column;gap:4px;display:flex}.loc-list button{text-align:left;justify-content:space-between;align-items:baseline;padding:6px 10px;display:flex}.loc-list b{font-weight:400}.loc-empty{color:var(--muted);font-size:14px}#picker{z-index:10;border:2px solid var(--ink);width:140px;box-shadow:3px 5px 0 var(--shadow);background:#fff;border-radius:10px;position:fixed;overflow:hidden}#picker h2{text-align:center;background:var(--c,#fff);border-bottom:2px solid var(--ink);margin:0;padding:6px 8px;font-size:18px;font-weight:400}#picker .options button{background:var(--c);border:0;width:100%;padding:6px 10px;display:block}#picker .options button.current{box-shadow:inset 4px 0 0 var(--ink);font-weight:700}.btn:active{box-shadow:none;transform:translateY(1px)}#brush button:active,#city-list button:active,.loc-grid button:active,.loc-list button:active,.loc-head button:active,.backup button:active,#picker .options button:active,.ach-filter button:active,.ach-read:active{filter:brightness(.88)}dialog[open],dialog[open]::backdrop{animation:.18s ease-out fade-in}@keyframes fade-in{0%{opacity:0}}@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}#output{z-index:20;background:var(--scrim);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:16px;display:flex;position:fixed;inset:0}#output img{border-radius:6px;max-width:min(100%,720px);max-height:75vh;box-shadow:0 8px 30px #00000059}#output p{color:#ffffffbf;margin:0;font-size:13px}#map path{vector-effect:non-scaling-stroke;stroke-linejoin:round}.sea{fill:var(--bg)}.unit{fill:var(--land);stroke:var(--line-city);stroke-width:.6px;transition:fill .2s,opacity .4s}.unit[data-level="5"]{fill:var(--l5);--c:var(--l5)}.unit[data-level="4"]{fill:var(--l4);--c:var(--l4)}.unit[data-level="3"]{fill:var(--l3);--c:var(--l3)}.unit[data-level="2"]{fill:var(--l2);--c:var(--l2)}.unit[data-level="1"]{fill:var(--l1);--c:var(--l1)}[data-view=country] #map:not(.zoomed) .unit{stroke:var(--c,var(--land))}[data-view=country] .prov{cursor:pointer}[data-view=province] .prov:not(.active) .unit{fill:var(--dim);stroke:var(--dim-line);cursor:pointer}[data-view=province] .prov:not(.active) .unit[data-level]{fill:color-mix(in srgb, var(--c) 35%, var(--dim))}[data-view=province] .prov.active .unit{cursor:pointer;stroke-width:1px;stroke:var(--line-city-active)}.unit.flash{animation:1.8s ease-out flash}@keyframes flash{0%,20%,45%{stroke:var(--accent);stroke-width:4px}10%,35%{stroke:var(--accent);stroke-width:1px}to{stroke-width:1px}}.line-province{fill:none;stroke:var(--line-province);stroke-width:1px;pointer-events:none}.line-country{fill:none;stroke:var(--ink);stroke-width:2px;pointer-events:none}.inset{pointer-events:none;transition:opacity .4s}.inset-bg{fill:var(--paper)}.inset-frame{fill:none;stroke:var(--ink);stroke-width:2px}.inset-title{text-anchor:end;fill:var(--muted);font-size:12px}.inset .unit{stroke-width:.3px}.inset .line-province{stroke-width:.6px}.inset .line-country{stroke-width:1px}[data-view] #map .inset .unit.sansha{stroke:var(--ink);stroke-width:.8px;vector-effect:non-scaling-stroke}.jd{fill:var(--ink);stroke:var(--ink);stroke-width:1.6px;stroke-linecap:round}[data-view=province] .inset{opacity:0}.labels>g{display:none}[data-view=province] .labels>g.active{display:inline}@starting-style{[data-view=province] .labels .active text,[data-view=province] .labels .active .leaders{opacity:0}}.labels line{stroke:var(--ink);stroke-width:1.2px;vector-effect:non-scaling-stroke}.labels circle{fill:#fff;stroke:var(--ink);stroke-width:1.5px;vector-effect:non-scaling-stroke}.labels .leaders{opacity:0;transition:opacity .3s}[data-view=province] .labels .active .leaders{opacity:1;transition-delay:.35s}.labels text{font-size:calc(var(--label-size,10px) * var(--ls,1));text-anchor:middle;dominant-baseline:central;fill:var(--ink);paint-order:stroke;stroke:#fffc;stroke-width:.25em;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .3s}[data-view=province] .labels .active text{opacity:1;transition-delay:.35s}.prov-labels{visibility:hidden}[data-view=country] #map.zoomed .prov-labels{visibility:visible}.prov-labels text{font-size:var(--prov-label-size,14px);text-anchor:middle;dominant-baseline:central;fill:var(--ink);paint-order:stroke;stroke:#ffffffd9;stroke-width:.3em;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .3s}[data-view=country] #map.zoomed .prov-labels text{opacity:1}@media (hover:hover){[data-view=province] .crumb-root:hover{color:var(--ink);text-decoration:underline}.btn:hover{box-shadow:3px 4px 0 var(--shadow);transform:translateY(-1px)}#brush button:hover,#city-list button:hover,.loc-grid button:hover,.loc-list button:hover,.loc-head button:hover,.backup button:hover,#picker .options button:hover,.ach-filter button:not([aria-pressed=true]):hover,.ach-read:hover{filter:brightness(.95)}[data-view=country] .prov:hover .unit,[data-view=province] .prov.active .unit:hover{filter:brightness(.93)}[data-view=province] .prov:not(.active):hover .unit{filter:brightness(.95)}}@media (width>=701px){[data-view=country] #panel{top:auto;bottom:var(--gap);left:max(var(--gap), env(safe-area-inset-left));width:236px;right:auto}[data-view=country] #panel section{gap:10px;padding:12px 14px}[data-view=country] .score b{font-size:34px}}@media (width<=700px){:root{--gap:8px}#topbar{gap:8px;padding-left:12px;padding-right:12px}.crumb-root{font-size:20px}[data-view=province] .crumb-root{font-size:15px}#crumb-province{font-size:18px}.search{cursor:pointer;flex:none;width:38px;margin-left:auto;padding:0 8px;position:relative}#help{margin-left:0}#topbar:not(.searching) .search input{opacity:0;cursor:pointer;width:100%;position:absolute;inset:0}#topbar.searching #crumb,#topbar.searching #save,#topbar.searching #help,#topbar.searching #trophy,#topbar.searching #share,#topbar.searching #footprint-open{display:none}#trophy,#share{right:max(12px, env(safe-area-inset-right));position:absolute;margin:0!important}#trophy{top:calc(100% - 8px)}#share{top:calc(100% + 38px)}#topbar.searching .search{flex:1;width:auto}#save,#footprint-open{flex:none;justify-content:center;width:38px;padding:0}#save span,#footprint-open span{display:none}#panel{top:auto;left:var(--gap);right:var(--gap);bottom:max(var(--gap), env(safe-area-inset-bottom));width:auto;max-height:38dvh}#panel section{gap:8px;padding:10px 12px}.score b{font-size:28px}#level-stats{flex-flow:wrap;gap:6px 10px}#level-stats li{grid-template-columns:12px auto auto;gap:4px;font-size:13px}#level-stats i{width:12px;height:12px}#level-stats small,.tip{display:none}.backup span{font-size:11px}.province-head{flex-direction:row;justify-content:space-between;align-items:baseline}.province-head h2{font-size:17px}#brush{flex-direction:row;align-items:center}#brush .label small{display:none}#brush .options,#city-list{flex-wrap:nowrap;overflow-x:auto}#brush button,#city-list button{flex:none}#city-list{padding-bottom:2px;overflow-y:hidden}#brush .options,#city-list{scrollbar-width:none;padding-right:20px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),#0000)}#brush .options::-webkit-scrollbar{display:none}#city-list::-webkit-scrollbar{display:none}#brush .options{margin:-4px 0;padding:4px 20px 4px 4px}#locator{width:auto;max-height:72vh;right:8px;left:8px!important}.panel-handle{touch-action:none;cursor:grab;background:0 0;border:0;flex:none;justify-content:center;align-items:center;height:34px;margin:-4px 0 -10px;display:flex}.panel-handle svg{fill:none;width:44px;height:12px;stroke:var(--muted);stroke-width:3.2px;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}#panel:not(.collapsed) .panel-handle svg{transform:rotate(180deg)}#panel.collapsed #level-stats,#panel.collapsed .tip,#panel.collapsed .backup,#panel.collapsed #view-ach,#panel.collapsed #brush,#panel.collapsed #city-list{display:none}#sansha-card{width:104px}}@media (width>=701px) and (height<=520px){#topbar{padding-top:max(8px, env(safe-area-inset-top));padding-bottom:10px}.crumb-root{font-size:22px}#panel{width:230px;max-height:calc(100vh - 58px - var(--gap));max-height:calc(100dvh - 58px - var(--gap));top:58px}#panel section,[data-view=country] #panel section{gap:8px;padding:10px 12px}[data-view] .score b{font-size:26px}#level-stats{gap:3px}#level-stats small,.tip,#brush .label small{display:none}.province-head h2{font-size:18px}#picker{width:230px}#picker .options{grid-template-columns:1fr 1fr;display:grid}}@media (width<=700px),(hover:none) and (pointer:coarse){#repo{display:none}#repo+#save,#repo+#footprint-open,#footprint-open+#save,#help+#trophy,#trophy+#repo,#trophy+#footprint-open{margin-left:0}}@media (pointer:coarse){.search input,dialog textarea{font-size:16px}#picker{width:150px}#picker .options button{padding:10px}#brush button,#city-list button{padding:6px 11px}.backup button{padding:5px 12px;font-size:13px}.loc-grid button{padding:7px 10px}.loc-head button{padding:6px 10px}.loc-list button{padding:10px 12px}}@media (prefers-reduced-motion:reduce){.unit.flash{stroke:var(--accent);stroke-width:3px;animation:none}.unit,.labels text,.prov-labels text,.inset{transition:none}}#share-dialog{width:min(440px,100vw - 32px)}@media (width<=700px){#share-dialog{margin:max(16px, calc(env(safe-area-inset-top) + 8px)) auto auto;max-height:calc(100dvh - 32px);overflow-y:auto}}#share-dialog .share-sum{color:var(--muted)}.share-name{flex-direction:column;gap:6px;margin:4px 0 12px;font-size:14px;display:flex}.share-name small{color:var(--muted);margin-left:4px;font-size:12px}.share-name input,.share-link input{border:2px solid var(--ink);width:100%;min-width:0;font:inherit;color:var(--ink);background:#fff;border-radius:8px;padding:8px 10px;font-size:15px}.share-name input{font-family:var(--font-name)}.share-name input::placeholder{font-family:var(--font)}.share-link{gap:8px;margin-bottom:12px;display:flex}.share-link input{color:var(--muted);background:var(--soft);text-overflow:ellipsis;flex:1;font-size:13px}.share-link .copy{flex:none}.share-apps{gap:8px;margin-bottom:12px;display:flex}.share-apps .btn{flex:1;justify-content:center;padding-left:6px;padding-right:6px}.share-apps .wechat{background:#a8ffbe}.share-apps .qq{background:#b8d0ff}.share-hint{background:var(--soft);border-radius:8px;padding:8px 10px;color:var(--ink)!important}#share-dialog input:disabled,#share-dialog button:disabled{opacity:.45;cursor:not-allowed}[data-mode=view] #trophy,[data-mode=view] #share,[data-mode=view] #footprint-open,[data-mode=view] #brush,[data-mode=view] #stats .tip,[data-mode=view] #stats .backup{display:none!important}[data-mode=view] [data-view=province] .prov.active .unit,[data-mode=view] #city-list button,[data-mode=view] #sansha-card{cursor:default}[data-mode=view] #city-list button{pointer-events:none}@media (hover:hover){[data-mode=view] [data-view=province] .prov.active .unit:hover{filter:none}}html:not([data-mode=view]) :is(#view-head,#view-ach,#view-cta){display:none}#view-head{padding:14px 14px 0}.view-tag{border:1.5px solid var(--ink);background:var(--l3);letter-spacing:.08em;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;display:inline-block}#view-title{overflow-wrap:anywhere;margin:6px 0 0;font-size:22px;line-height:1.25}#view-title b{font-family:var(--font-name);background:linear-gradient(transparent 58%, var(--l3) 58% 92%, transparent 92%);padding:0 2px}#view-ach{border-top:1.5px dashed var(--divider);min-height:110px;padding-top:10px}.va-head{align-items:baseline;gap:6px;font-size:14px;display:flex}.va-cup{width:22px;height:22px;stroke:var(--ink);stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffc83cb3);align-self:center}.va-head b{font-size:24px;line-height:1}.va-of{color:var(--muted)}.va-tiers{flex-wrap:wrap;gap:5px;margin:8px 0 10px;display:flex}.va-tier{border:1.5px solid var(--ink);border-radius:5px;padding:0 7px;font-size:12px;font-weight:700}.va-tier[data-tier=bronze]{background:#edb98a}.va-tier[data-tier=silver]{background:linear-gradient(135deg,#eef2f6,#c3ccd9 50%,#eef2f6)}.va-tier[data-tier=gold]{background:linear-gradient(135deg,#fff0b0,#f2c13c 50%,#fff0b0)}.va-tier[data-tier=legend]{background:linear-gradient(135deg,#ff7e7e,#ffb57e 25%,#ffe57e 50%,#a8ffbe 75%,#88aeff)}.va-badges{align-items:center;min-height:40px;display:flex}.va-badge{filter:drop-shadow(1px 2px #0003);width:40px;height:40px;margin-right:-6px}.va-badge .badge{width:100%;height:100%;display:block}.va-more{border:1.5px solid var(--ink);background:#fff;border-radius:999px;margin-left:12px;padding:2px 8px;font-size:12px;font-weight:700}.va-none{color:var(--muted);margin:6px 0 0;font-size:13px}#view-cta{border-top:1.5px dashed var(--divider);padding:12px 14px 14px}#view-cta .cta{border:2px solid var(--ink);background:var(--ink);color:#fff;box-shadow:3px 4px 0 var(--l3);border-radius:10px;justify-content:center;align-items:center;gap:8px;padding:11px 14px;font-size:17px;font-weight:700;text-decoration:none;transition:transform .1s,box-shadow .1s;display:flex;position:relative;overflow:hidden}#view-cta .cta svg{fill:none;stroke:currentColor;stroke-width:2.6px;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}#view-cta .cta:after{content:"";pointer-events:none;background:linear-gradient(105deg,#0000 35%,#ffffff59 50%,#0000 65%);animation:3.2s ease-in-out infinite cta-glint;position:absolute;inset:0;transform:translate(-120%)}@keyframes cta-glint{0%,55%{transform:translate(-120%)}to{transform:translate(120%)}}@media (hover:hover){#view-cta .cta:hover{box-shadow:4px 6px 0 var(--l3);transform:translateY(-1px)}}#view-cta .cta:active{box-shadow:1px 2px 0 var(--l3);transform:translateY(1px)}#view-cta p{color:var(--muted);text-align:center;margin:8px 0 0;font-size:12px}@media (prefers-reduced-motion:reduce){#view-cta .cta:after{opacity:0;animation:none}}@media (width>=701px){[data-mode=view][data-view=country] #panel{width:268px}}[data-mode=view] #panel{overscroll-behavior:contain;overflow-y:auto}[data-mode=view] #panel>*{flex:none}#view-cta{background:var(--panel);position:sticky;bottom:0}@media (width<=700px){[data-mode=view] #panel{max-height:56dvh}#view-head{align-items:center;gap:8px;padding:10px 12px 0;display:flex}#view-title{margin:0;font-size:19px}#view-ach{min-height:104px;padding-top:8px}.va-tiers{margin:6px 0 8px}.va-badge{width:34px;height:34px}#view-cta{padding:10px 12px 12px}#view-cta .cta{padding:10px 12px;font-size:16px}#view-cta p{margin-top:6px}}#footprint-dialog{width:min(680px,100vw - 24px);max-height:min(88dvh,840px);padding:0;overflow:hidden}#footprint-dialog[open]{flex-direction:column;display:flex}.fp-wrap{flex-direction:column;gap:12px;max-height:min(88dvh,840px);padding:16px 18px 14px;display:flex;overflow:hidden}.fp-head{flex:none;justify-content:space-between;align-items:flex-start;gap:12px;display:flex}.fp-head h2{margin:0;font-size:20px}.fp-privacy{color:var(--muted);margin:2px 0 0!important;font-size:12px!important}.fp-close-btn{border:1.5px solid var(--ink);background:#fff;border-radius:6px;flex:none;justify-content:center;align-items:center;width:32px;height:32px;font-size:20px;line-height:1;display:inline-flex}.fp-close-btn:hover{background:var(--soft)}.fp-dropzone{text-align:center;cursor:pointer;border:2px dashed var(--ink);background:var(--soft);border-radius:10px;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:28px 18px;transition:background .15s,border-color .15s;display:flex}.fp-dropzone:hover,.fp-dropzone.dragover{background:#fff8dc;border-style:solid}.fp-dropzone svg{fill:none;width:32px;height:32px;stroke:var(--ink);stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}.fp-dropzone strong{font-size:15px}.fp-dropzone span{color:var(--muted);max-width:44em;font-size:12px}.fp-progress{background:var(--soft);border:1.5px solid var(--divider);border-radius:8px;padding:14px 12px}.fp-progress-track{border:1.5px solid var(--ink);background:#fff;border-radius:999px;height:10px;overflow:hidden}.fp-progress-bar{background:var(--l3);width:0;height:100%;transition:width .12s linear}.fp-progress p{color:var(--muted);text-align:center;margin:8px 0 0;font-size:13px}.fp-error{border:1.5px solid var(--danger);color:var(--danger);background:#fff1ee;border-radius:8px;margin:0;padding:8px 12px;font-size:13px}.fp-results{flex-direction:column;flex:1;gap:10px;min-height:0;display:flex;overflow:hidden}.fp-file-summary{background:var(--soft);border-radius:8px;flex-direction:column;flex:none;gap:4px;padding:8px 10px;font-size:12px;display:flex}.fp-file-pill{flex-wrap:wrap;align-items:baseline;gap:2px 8px;display:flex}.fp-file-pill b{color:var(--ink);word-break:break-all}.fp-file-pill span{color:var(--muted)}.fp-perf-line{color:var(--muted);font-size:11px}.fp-fwss-notice{border:1.5px solid var(--ink);color:var(--ink);background:#fff8dc;border-radius:8px;flex:none;padding:8px 10px;font-size:12px;line-height:1.45}.fp-rules-box{border:1.5px solid var(--divider);background:var(--paper);border-radius:8px;flex-direction:column;flex:none;gap:6px;padding:8px 10px;display:flex}.fp-rules-top{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;display:flex}.fp-presets{color:var(--muted);align-items:center;gap:5px;font-size:12px;display:flex}.fp-presets button{border:1.5px solid var(--ink);color:var(--ink);background:#fff;border-radius:5px;padding:2px 9px;font-size:12px}.fp-presets button.active{background:var(--ink);color:#fff}.fp-check{cursor:pointer;align-items:center;gap:5px;font-size:12px;display:inline-flex}.fp-rules-details summary{color:var(--muted);cursor:pointer;-webkit-user-select:none;user-select:none;font-size:12px}.fp-rules-note{color:var(--muted);line-height:1.45;margin:6px 0!important;font-size:12px!important}.fp-thresh-grid{flex-wrap:wrap;gap:6px 12px;font-size:12px;display:flex}.fp-thresh-grid label{align-items:center;gap:4px;display:inline-flex}.fp-thresh-grid input{border:1.5px solid var(--ink);width:62px;font:inherit;background:#fff;border-radius:5px;padding:2px 5px;font-size:12px}.fp-list-tools{flex-wrap:wrap;flex:none;align-items:center;gap:6px;display:flex}.fp-filter-bar{flex-wrap:wrap;flex:1;gap:5px;display:flex}.fp-chip{border:1.5px solid var(--ink);background:#fff;border-radius:999px;align-items:center;gap:4px;padding:2px 8px;font-size:12px;display:inline-flex}.fp-chip i{border:1px solid var(--ink);background:var(--c);border-radius:3px;width:10px;height:10px}.fp-chip.active{background:var(--ink);color:#fff}.fp-search{border:1.5px solid var(--ink);width:150px;font:inherit;background:#fff;border-radius:6px;padding:4px 8px;font-size:12px}.fp-list{overscroll-behavior:contain;border:1.5px solid var(--divider);background:#fff;border-radius:8px;flex:1;min-height:120px;overflow-y:auto}.fp-empty{text-align:center;color:var(--muted);padding:24px;font-size:13px}.fp-row{border-bottom:1px solid var(--soft);justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;display:flex}.fp-row:last-child{border-bottom:0}.fp-row.skipped{opacity:.55}.fp-row-info{flex:1;min-width:0}.fp-row-title{flex-wrap:wrap;align-items:baseline;gap:5px;font-size:14px;display:flex}.fp-prov{color:var(--muted);font-size:11px}.fp-edited{background:var(--l3);border:1px solid var(--ink);border-radius:4px;padding:0 5px;font-size:11px}.fp-row-reason{color:var(--muted);margin-top:1px;font-size:11px}.fp-row-btns{flex:none;gap:3px;display:flex}.fp-lv-btn{border:1.5px solid var(--divider);width:26px;height:24px;color:var(--muted);background:#fff;border-radius:5px;padding:0;font-size:11px}.fp-lv-btn.active{border-color:var(--ink);background:var(--c);color:var(--ink);box-shadow:1px 1.5px 0 var(--shadow);font-weight:700}.fp-merge-box{background:var(--soft);color:var(--muted);border-radius:8px;flex-wrap:wrap;flex:none;gap:4px 12px;padding:7px 10px;font-size:12px;display:flex}.fp-merge-box label{cursor:pointer;align-items:center;gap:4px;display:inline-flex}.fp-merge-box b{color:var(--ink)}.fp-actions{flex:none;justify-content:space-between;align-items:center;gap:8px;padding-top:2px;display:flex}.fp-actions-right{gap:8px;margin-left:auto;display:flex}@media (width<=700px){.fp-wrap{gap:8px;padding:12px 12px 10px}.fp-row{flex-direction:column;align-items:stretch;gap:6px}.fp-row-btns{justify-content:flex-end}.fp-lv-btn{width:32px;height:28px;font-size:12px}.fp-search{width:100%}}svg{--k:1}.map-shadow,.inset-shadow{fill:#0000001f;stroke:none;pointer-events:none;transform:translate(calc(var(--k) * 3px), calc(var(--k) * 5px))}
+</style>
+</head>
+<body>
+  <!-- 顶栏：面包屑 · 搜索 · 保存 -->
+  <header id="topbar">
+    <nav id="crumb" aria-label="当前位置">
+      <button id="crumb-root" class="crumb-root">城市制霸</button>
+      <span id="crumb-province" hidden><span class="sep" aria-hidden="true">›</span><button class="crumb-leaf" title="复位视图"></button></span>
+    </nav>
+    <div id="search" class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" role="combobox" aria-expanded="false" aria-controls="locator" aria-autocomplete="list" placeholder="搜索城市、省份或拼音" aria-label="搜索城市或省份" autocomplete="off" enterkeyhint="go">
+    </div>
+    <a id="help" class="btn icon-btn" href="about.html" aria-label="使用说明" title="使用说明">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 8.4a4.4 4.4 0 1 1 6.3 4c-1.1.5-1.9 1.4-1.9 2.6v.8" stroke-width="2.6"/><circle class="dot" cx="12" cy="19.6" r="1.6"/></svg>
+    </a>
+    <button id="trophy" class="btn icon-btn" type="button" aria-label="成就" title="成就">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 20h8"/></svg>
+    </button>
+    <a id="repo" class="btn icon-btn" href="https://github.com/calcxx/china-ex-city" target="_blank" rel="noopener" aria-label="GitHub 代码仓库" title="GitHub 代码仓库">
+      <svg class="solid" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+    <button id="footprint-open" class="btn footprint-btn" type="button" aria-label="导入足迹轨迹" title="从 GPX / CSV / FWSS 足迹文件自动识别城市与等级">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5"/></svg>
+      <span>足迹导入</span>
+    </button>
+    <button id="save" class="btn primary" aria-label="保存全国图" title="保存全国图">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg>
+      <span>保存全国图</span>
+    </button>
+    <button id="share" class="btn icon-btn" type="button" aria-label="分享我的制霸图" title="分享我的制霸图">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3.5 21 10.5 13 17.5V13.6c-5 0-8.1 2-10 6.4.5-7.5 4-11.6 10-12.1z"/></svg>
+    </button>
+  </header>
+
+  <div id="locator" hidden>
+    <div class="locator-body"></div>
+  </div>
+
+  <main id="stage">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <!-- 海南省视图：三沙远在南海，主图上点不到，用这张小卡片标记 -->
+    <button id="sansha-card" type="button" hidden aria-label="标记三沙市（南海诸岛）">
+      <svg aria-hidden="true"></svg>
+      <span class="name">三沙</span>
+      <span class="caption">南海诸岛</span>
+    </button>
+  </main>
+
+  <!-- 侧栏（窄屏为底部面板）：全国视图显示统计，省视图显示本省进度、画笔、城市列表 -->
+  <aside id="panel">
+    <!-- 手机端：点击或上下拖动收起 / 展开面板 -->
+    <button id="panel-toggle" class="panel-handle" type="button" aria-expanded="true" aria-controls="panel" aria-label="收起面板"><svg viewBox="0 0 44 12" aria-hidden="true"><path d="M3 10 22 2.5 41 10"/></svg></button>
+    <!-- 查看模式（别人的分享链接）：标题。以下三块只在 data-mode="view" 时由样式显示（首帧即是最终高度，不跳动） -->
+    <div id="view-head">
+      <span class="view-tag">足迹分享</span>
+      <h2 id="view-title"><b></b>的城市制霸图</h2>
+    </div>
+    <section id="stats">
+      <div class="score-line">
+        <div class="score"><b id="score-num">0</b><span>分</span></div>
+        <div id="visited"></div>
+      </div>
+      <ul id="level-stats"></ul>
+      <!-- 查看模式：分享者的成就缩略统计 -->
+      <div id="view-ach"></div>
+      <p class="tip">点击省份进入，给去过的城市标记等级</p>
+      <div class="backup">
+        <span>数据只保存在本浏览器</span>
+        <button id="footprint-open-panel" type="button" class="fp-panel-trigger" title="从 GPX / CSV / FWSS 轨迹自动识别并分级">足迹导入</button>
+        <button id="export-data" type="button" title="导出为 JSON 文件，可在本地编辑后再导入">导出</button>
+        <button id="import-data" type="button" title="从 JSON 文件导入">导入</button>
+        <button id="clear-data" type="button" title="清空全部标记">清空</button>
+        <input id="import-file" type="file" accept=".json,application/json,text/plain" hidden>
+      </div>
+    </section>
+
+    <section id="province" hidden>
+      <div class="province-head">
+        <h2 id="province-name"></h2>
+        <span id="province-progress"></span>
+      </div>
+      <div id="brush" role="toolbar" aria-label="画笔">
+        <span class="label">画笔<small>选中后点城市直接涂色</small></span>
+        <div class="options"></div>
+      </div>
+      <div id="city-list"></div>
+    </section>
+    <!-- 查看模式：创建 / 查看自己的制霸图（面板收起时也保留） -->
+    <div id="view-cta">
+      <a class="cta" href="./"><span class="cta-text">创建我的城市制霸图</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></a>
+      <p>免费 · 无需注册 · 标记你去过的每一座城市</p>
+    </div>
+  </aside>
+
+  <div id="picker" role="dialog" aria-labelledby="picker-title" hidden>
+    <h2 id="picker-title"></h2>
+    <div class="options"></div>
+  </div>
+
+  <div id="output" role="dialog" aria-modal="true" aria-label="导出的图片" hidden>
+    <img alt="城市制霸">
+    <p>手机端可长按图片保存</p>
+    <button class="btn">关闭</button>
+  </div>
+
+  <!-- 分享：链接里带着全部标记（可选昵称），对方打开即是查看模式 -->
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <form method="dialog">
+      <h2 id="share-title">分享我的城市制霸图</h2>
+      <p class="share-sum"></p>
+      <label class="share-name"><span>昵称<small>（可选，最多 12 个字）</small></span><input type="text" maxlength="12" placeholder="例如：小明" autocomplete="nickname" enterkeyhint="done"></label>
+      <div class="share-link"><input type="text" readonly aria-label="分享链接"><button type="button" class="btn copy">复制链接</button></div>
+      <!-- 手机上：复制链接后直接打开微信 / QQ，由用户粘贴发送（网页无法直接发给好友） -->
+      <div class="share-apps" hidden>
+        <button type="button" class="btn wechat">复制链接并打开微信</button>
+        <button type="button" class="btn qq">复制链接并打开 QQ</button>
+      </div>
+      <p class="share-hint">提示：点击复制链接，分享给好友吧~</p>
+      <div class="actions"><button value="close" class="btn">关闭</button></div>
+    </form>
+  </dialog>
+
+  <!-- 导入：本机已有数据时选择合并或替换 -->
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form method="dialog">
+      <h2 id="import-title">导入数据</h2>
+      <p class="summary"></p>
+      <p class="skipped" hidden></p>
+      <ul class="modes">
+        <li><b>合并</b>保留现有标记，同一城市取较高的等级</li>
+        <li><b>替换</b>清空现有标记，只保留文件里的</li>
+      </ul>
+      <div class="actions">
+        <button value="cancel" class="btn">取消</button>
+        <button value="replace" class="btn">替换</button>
+        <button value="merge" class="btn primary" autofocus>合并</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 导出：内置浏览器无法下载文件时，改为展示文本供复制 -->
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <form method="dialog">
+      <h2 id="export-title">导出数据</h2>
+      <p>当前浏览器不支持下载文件，请复制下面的内容保存到备忘录等地方，之后可粘贴成 .json 文件导入。</p>
+      <textarea readonly rows="10"></textarea>
+      <div class="actions">
+        <button value="close" class="btn">关闭</button>
+        <button type="button" id="copy-data" class="btn primary">复制</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 清空全部标记：二次确认 -->
+  <dialog id="clear-dialog" aria-labelledby="clear-title">
+    <form method="dialog">
+      <h2 id="clear-title">清空全部标记？</h2>
+      <p class="summary"></p>
+      <div class="actions">
+        <button value="cancel" class="btn" autofocus>取消</button>
+        <button value="export" class="btn">先导出备份</button>
+        <button value="clear" class="btn danger">清空</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- GPX / CSV / FWSS 足迹自动导入对话框 -->
+  <dialog id="footprint-dialog" aria-labelledby="fp-title">
+    <div class="fp-wrap">
+      <div class="fp-head">
+        <div>
+          <h2 id="fp-title">自动导入足迹</h2>
+          <p class="fp-privacy">100% 浏览器本地解析，轨迹文件不会上传到任何服务器</p>
+        </div>
+        <button type="button" id="fp-close" class="fp-close-btn" aria-label="关闭">×</button>
+      </div>
+
+      <div id="fp-dropzone" class="fp-dropzone" role="button" tabindex="0" aria-label="选择或拖拽足迹文件">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m-4.5 4.5L12 5l4.5 4.5M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+        <strong>点击选择或拖拽 GPX / CSV / FWSS 足迹文件到此处</strong>
+        <span>支持常见足迹 App 导出的 GPX、CSV（自动识别坐标/时间/速度/海拔列）及世界迷雾 .fwss 快照，可一次多选合并</span>
+        <input id="fp-file-input" type="file" multiple accept=".gpx,.csv,.tsv,.txt,.xml,.fwss,.zip" hidden>
+      </div>
+
+      <div id="fp-progress" class="fp-progress" hidden>
+        <div class="fp-progress-track"><div id="fp-progress-bar" class="fp-progress-bar"></div></div>
+        <p id="fp-progress-text"></p>
+      </div>
+
+      <p id="fp-error" class="fp-error" hidden></p>
+
+      <div id="fp-results" class="fp-results" hidden>
+        <div id="fp-file-summary" class="fp-file-summary"></div>
+
+        <div id="fp-fwss-notice" class="fp-fwss-notice" hidden>
+          已识别世界迷雾（.fwss）快照：该格式仅记录地理迷雾覆盖范围、不含时间戳与停留时长，因此仅由 .fwss 覆盖的城市将统一标记为「路过（1分）」；如与 GPX / CSV 同时导入将自动合并，也可在下方列表中手动调整等级。
+        </div>
+
+        <div class="fp-rules-box">
+          <div class="fp-rules-top">
+            <div class="fp-presets" role="group" aria-label="分级严格度预设">
+              <span>分级预设</span>
+              <button type="button" data-fp-preset="standard" class="active" aria-pressed="true">标准</button>
+              <button type="button" data-fp-preset="strict" aria-pressed="false">严格</button>
+              <button type="button" data-fp-preset="relaxed" aria-pressed="false">宽松</button>
+            </div>
+            <label class="fp-check"><input type="checkbox" id="fp-ignore-flights" checked> 自动过滤航线（高空/高速不计入）</label>
+          </div>
+
+          <details class="fp-rules-details">
+            <summary>自定义分级阈值与判定规则说明</summary>
+            <p class="fp-rules-note">
+              按北京时间（UTC+8）驻留过夜天数与低速活动时长（≤ 12.6 km/h，自动过滤夜间过境列车与航线）自动判定五级（居住 / 住宿 / 游玩 / 休息 / 路过），并支持在下方逐城微调：
+            </p>
+            <div class="fp-thresh-grid">
+              <label>居住（5分）最少过夜 ≥ <input type="number" id="fp-th-lived" min="1" max="3650" step="5"> 晚</label>
+              <label>住宿（4分）夜间驻留（23:00–06:00）≥ <input type="number" id="fp-th-night-h" min="1.5" max="7" step="0.5"> 小时</label>
+              <label>游玩（3分）单日慢速 ≥ <input type="number" id="fp-th-visit" min="10" max="1440" step="5"> 分钟</label>
+              <label>休息（2分）单日慢速 ≥ <input type="number" id="fp-th-rest" min="1" max="240" step="1"> 分钟</label>
+            </div>
+          </details>
+        </div>
+
+        <div class="fp-list-tools">
+          <div id="fp-filter-bar" class="fp-filter-bar"></div>
+          <input type="search" id="fp-search" class="fp-search" placeholder="搜索城市、省份或拼音" autocomplete="off">
+        </div>
+
+        <div id="fp-list" class="fp-list"></div>
+
+        <div class="fp-merge-box" role="radiogroup" aria-label="合并方式">
+          <label><input type="radio" name="fp-merge" value="merge" checked> <b>智能合并</b>（保留现有标记，同一城市取较高等级）</label>
+          <label><input type="radio" name="fp-merge" value="fill"> <b>仅填充空白</b>（只标记目前未去过的城市）</label>
+          <label><input type="radio" name="fp-merge" value="replace"> <b>覆盖全部</b>（清空现有标记，仅保留本次结果）</label>
+        </div>
+      </div>
+
+      <div class="fp-actions">
+        <button type="button" id="fp-reset" class="btn" hidden>重选文件</button>
+        <div class="fp-actions-right">
+          <button type="button" id="fp-cancel" class="btn">取消</button>
+          <button type="button" id="fp-apply" class="btn primary" disabled>应用到地图</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 不执行 JavaScript 的搜索引擎 / AI 爬虫只能读到这里，写清网站是做什么的 -->
+  <noscript>
+    <div class="noscript">
+      <h1>城市制霸：标记你去过的每一座中国城市</h1>
+      <p>免费的在线足迹地图工具：在中国地图上标记去过的 391 座城市（含台湾 22 县市），按居住、住宿、游玩、休息、路过五个等级上色，自动统计分数、解锁成就，生成全国或单省的足迹分享图，并可通过链接分享给朋友查看。无需注册，数据只保存在你自己的浏览器里。</p>
+      <p>城市制霸需要开启 JavaScript 才能使用。<a href="about.html">查看使用说明</a></p>
+    </div>
+  </noscript>
+  <!-- 成就页：顶栏奖杯按钮打开，内容由 achievements-ui.js 生成 -->
+  <div id="achievements" role="dialog" aria-modal="true" aria-labelledby="ach-title" tabindex="-1" hidden>
+    <header class="ach-head">
+      <button class="btn ach-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>返回地图</button>
+      <h1 id="ach-title"><span class="ach-title-text">成就</span><svg class="ach-trophy" viewBox="0 0 40 44" aria-hidden="true">
+        <defs>
+          <linearGradient id="tro-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f5c542"/><stop offset=".6" stop-color="#fff0a8"/><stop offset="1" stop-color="#d9981a"/></linearGradient>
+          <clipPath id="tro-clip"><path d="M9 4h22v11c0 7.5-4.8 12.5-11 12.5S9 22.5 9 15z"/><path d="M17 27h6v5h-6z"/><rect x="11" y="32" width="18" height="6" rx="1.5"/></clipPath>
+        </defs>
+        <path d="M9 8H4v3c0 5 3.5 8 8 8M31 8h5v3c0 5-3.5 8-8 8" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M9 4h22v11c0 7.5-4.8 12.5-11 12.5S9 22.5 9 15z" fill="url(#tro-gold)" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M17 27h6v5h-6z" fill="url(#tro-gold)" stroke="#222" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="11" y="32" width="18" height="6" rx="1.5" fill="url(#tro-gold)" stroke="#222" stroke-width="2.4"/>
+        <path d="M20 9.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff" stroke="#222" stroke-width="1.4" stroke-linejoin="round"/>
+        <g clip-path="url(#tro-clip)"><rect class="tro-glint" x="-8" y="-4" width="7" height="50" fill="#fff" opacity=".75" transform="rotate(20 20 22)"/></g>
+        <path class="tro-spark" d="M4 2l1 2.4L7.4 3.4 5 4.4 4 6.8 3 4.4.6 3.4 3 2.4z" fill="#ffe57e" stroke="#222" stroke-width=".9"/>
+        <path class="tro-spark" style="animation-delay:.8s" d="M36 22l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#ffe57e" stroke="#222" stroke-width=".8"/>
+        <path class="tro-spark" style="animation-delay:1.6s" d="M35 1.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff" stroke="#222" stroke-width=".7"/>
+      </svg></h1>
+    </header>
+    <div class="ach-main">
+      <div class="ach-summary"></div>
+      <!-- 筛选与"全部标为已看"同一行：后者消失时行高不变，下方内容不跳动 -->
+      <div class="ach-tools">
+        <div class="ach-filter" role="group" aria-label="筛选">
+          <button type="button" data-filter="all">全部</button><button type="button" data-filter="done">已解锁</button><button type="button" data-filter="todo">未解锁</button>
+        </div>
+        <button class="ach-read" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="long">全部标为已看</span><span class="short">全部已看</span><b></b>
+        </button>
+      </div>
+      <div class="ach-body"></div>
+    </div>
+    <!-- 点开已解锁的卡片：放大展示 -->
+    <div class="ach-show" hidden><p class="ach-show-desc"></p><div class="ach-stage"></div><p class="ach-show-hint">点击任意处关闭</p></div>
+  </div>
+
+</body>
+</html>
