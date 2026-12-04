@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>使用说明 - 城市制霸：标记你去过的中国城市，生成城市足迹地图</title>
-  <meta name="description" content="城市制霸是一个免费的在线工具：在中国地图上标记你去过的 370 座城市，按居住、短居、游玩、出差、路过五个等级上色，自动统计分数，并生成全国或单省的足迹分享图。">
-  <meta name="keywords" content="城市制霸,中国制霸,足迹地图,去过的城市,旅行足迹,城市打卡,中国地图涂色,旅行地图生成">
-  <link rel="canonical" href="https://china.loveyou.moe/about.html">
+  <meta name="description" content="城市制霸是一个免费的在线工具：在中国地图上标记你去过的 391 座城市（含台湾 22 县市），支持 GPX / CSV / FWSS 足迹自动导入，按居住、住宿、游玩、休息、路过五个等级上色，自动统计分数，并生成全国或单省的足迹分享图。">
+  <meta name="keywords" content="城市制霸,中国制霸,足迹地图,去过的城市,旅行足迹,城市打卡,中国地图涂色,旅行地图生成,GPX足迹导入">
+  <link rel="canonical" href="https://cn-footprint.pages.dev/about.html">
   <meta name="theme-color" content="#f3efe6">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -14,10 +14,10 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="城市制霸">
-  <meta property="og:url" content="https://china.loveyou.moe/about.html">
+  <meta property="og:url" content="https://cn-footprint.pages.dev/about.html">
   <meta property="og:title" content="使用说明 - 城市制霸">
-  <meta property="og:description" content="在中国地图上标记你去过的 370 座城市，生成你的城市足迹地图。">
-  <meta property="og:image" content="https://china.loveyou.moe/og.jpg">
+  <meta property="og:description" content="在中国地图上标记你去过的 391 座城市（含台湾 22 县市），生成你的城市足迹地图。">
+  <meta property="og:image" content="https://cn-footprint.pages.dev/og.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -26,17 +26,17 @@
       {
         "@type": "Question",
         "name": "城市制霸是什么？",
-        "acceptedAnswer": { "@type": "Answer", "text": "城市制霸是一个免费的在线工具，可以在中国地图上标记你去过的每一座城市，按居住、短居、游玩、出差、路过五个等级上色，并生成全国或单省的足迹分享图。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "城市制霸是一个免费的在线工具，可以在中国地图上标记你去过的每一座城市（391 城，含台湾现行 22 县市），支持 GPX / CSV / FWSS 轨迹自动导入，按居住、住宿、游玩、休息、路过五个等级上色，并生成全国或单省的足迹分享图。" }
       },
       {
         "@type": "Question",
-        "name": "370 座城市是怎么算的？",
-        "acceptedAnswer": { "@type": "Answer", "text": "包括 333 个地级行政区（293 个地级市、30 个自治州、7 个地区、3 个盟）、30 个省直辖县级单位，以及北京、天津、上海、重庆、香港、澳门、台湾各算一个，共 370 个。" }
+        "name": "391 座城市是怎么算的？",
+        "acceptedAnswer": { "@type": "Answer", "text": "包括大陆 333 个地级行政区（293 个地级市、30 个自治州、7 个地区、3 个盟）、30 个省直辖县级单位，北京、天津、上海、重庆、香港、澳门共 6 个直辖市及特别行政区，以及台湾现行 22 个第一层级地方自治团体（6 直辖市 + 3 市 + 13 县），共 391 个。" }
       },
       {
         "@type": "Question",
         "name": "城市制霸和“中国制霸”有什么不同？",
-        "acceptedAnswer": { "@type": "Answer", "text": "常见的“中国制霸”以省为单位标记；城市制霸细化到 370 座城市，并且可以放大到每个省逐个标记城市、导出单省足迹图。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "常见的“中国制霸”以省为单位标记；城市制霸细化到 391 座城市（含台湾 22 县市），并且支持 GPX / CSV / FWSS 轨迹自动导入、放大到每个省逐个标记城市、导出单省足迹图。" }
       },
       {
         "@type": "Question",
@@ -61,7 +61,7 @@
       {
         "@type": "Question",
         "name": "发现了 bug，或者有新功能、改进建议？",
-        "acceptedAnswer": { "@type": "Answer", "text": "欢迎在 GitHub（github.com/IdealistYu/china-ex-city）上提交 issue，或者发邮件到 info@loveyou.moe 联系开发者。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "欢迎在 GitHub（github.com/calcxx/china-ex-city）上提交 issue 或 PR。" }
       }
     ]
   }
@@ -108,7 +108,6 @@
     .ico { display: inline-block; width: 1.5em; height: 1.5em; margin: 0 .25em; vertical-align: -.35em; border: 1.5px solid var(--ink); border-radius: 5px; background: #fff; box-shadow: 1.5px 2px 0 rgba(0,0,0,.12); }
     .ico svg { display: block; margin: calc(.25em - 1.5px) auto 0; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .ico.dark { background: var(--ink); color: #fff; }
-    img.pay-code { width: 180px; border-width: 2px; border-radius: 10px; box-shadow: 3px 4px 0 rgba(0,0,0,.12); margin: 12px 0; }
     footer { margin-top: 48px; padding-top: 16px; border-top: 1.5px dashed var(--line); color: var(--muted); font-size: 14px; }
     footer a, main a { color: var(--ink); }
   </style>
@@ -121,7 +120,7 @@
   </header>
 
   <h1>城市制霸：标记你去过的每一座中国城市</h1>
-  <p class="lead">城市制霸是一个免费的在线足迹地图工具。在中国地图上给去过的城市涂色，按居住、短居、游玩、出差、路过区分，自动统计分数，一键生成可以分享的足迹地图。无需注册，手机和电脑的浏览器都能直接用。</p>
+  <p class="lead">城市制霸是一个免费的在线足迹地图工具。在中国地图上给去过的城市涂色，支持 GPX / CSV / FWSS 足迹自动导入，按居住、住宿、游玩、休息、路过区分，自动统计分数，一键生成可以分享的足迹地图。无需注册，手机和电脑的浏览器都能直接用。</p>
 
   <img src="/og.jpg" alt="城市制霸：标记了去过城市的中国足迹地图示例" width="1200" height="630">
 
@@ -135,19 +134,22 @@
   </ol>
   <p>找不到某个城市？在顶部搜索框输入城市名、简称或拼音（例如"深圳""shenzhen""sz"）即可直接定位。</p>
 
+  <h3>自动导入足迹（GPX / CSV / FWSS）</h3>
+  <p>点击顶栏或统计卡片中的「足迹导入」，可拖拽或多选导入常见足迹 App 导出的 GPX、CSV 文件以及世界迷雾 <code>.fwss</code> 快照。所有解析都在浏览器本地 Web Worker 中完成，轨迹文件不会上传到任何服务器。</p>
+
   <h3>等级与分数</h3>
   <p>每座城市按去过的程度分为五个等级，对应不同的颜色和分数：</p>
   <table>
     <thead><tr><th>等级</th><th>含义</th><th>分数</th></tr></thead>
     <tbody>
-      <tr><td><span class="dot" style="background:#FF7E7E"></span>居住</td><td>住过一年以上</td><td>5</td></tr>
-      <tr><td><span class="dot" style="background:#FFB57E"></span>短居</td><td>住过一个月以上</td><td>4</td></tr>
-      <tr><td><span class="dot" style="background:#FFE57E"></span>游玩</td><td>旅行过</td><td>3</td></tr>
-      <tr><td><span class="dot" style="background:#A8FFBE"></span>出差</td><td>去过但没怎么玩</td><td>2</td></tr>
-      <tr><td><span class="dot" style="background:#88AEFF"></span>路过</td><td>路过或经停</td><td>1</td></tr>
+      <tr><td><span class="dot" style="background:#FF7E7E"></span>居住</td><td>曾长期居住生活</td><td>5</td></tr>
+      <tr><td><span class="dot" style="background:#FFB57E"></span>住宿</td><td>曾留宿至少一晚</td><td>4</td></tr>
+      <tr><td><span class="dot" style="background:#FFE57E"></span>游玩</td><td>观光、游览或用餐</td><td>3</td></tr>
+      <tr><td><span class="dot" style="background:#A8FFBE"></span>休息</td><td>换乘或短暂停留</td><td>2</td></tr>
+      <tr><td><span class="dot" style="background:#88AEFF"></span>路过</td><td>乘车或经停经过</td><td>1</td></tr>
     </tbody>
   </table>
-  <p>总分、去过的城市数量、各等级数量会随标记自动更新，每个省也会显示点亮了几座城市。理论满分是 370 × 5 = 1850 分，不过要拿满分，得在每座城市都住满一年以上，也就是先活个 370 岁再说。</p>
+  <p>总分、去过的城市数量、各等级数量会随标记自动更新，每个省也会显示点亮了几座城市。理论满分是 391 × 5 = 1955 分。</p>
 
   <h3>保存分享图</h3>
   <p>右上角的保存按钮<span class="ico dark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg></span>会根据当前所在的视图，生成不同的图片：</p>
@@ -172,8 +174,8 @@
 
   <h2>常见问题 Q&amp;A</h2>
 
-  <h3>370 座城市是怎么算的？</h3>
-  <p>这里的"城市"指<strong>地级行政区</strong>，以及与地级同样被视为一个"地方"的单位，按民政部行政区划划分，共 370 个：</p>
+  <h3>391 座城市是怎么算的？</h3>
+  <p>这里的"城市"指中国大陆<strong>地级行政区</strong>、省直辖县级单位、直辖市、特别行政区，以及台湾现行<strong>第一层级地方自治团体</strong>（6 直辖市 + 3 市 + 13 县），共 391 个：</p>
   <table>
     <thead><tr><th>类别</th><th>数量</th><th>说明</th></tr></thead>
     <tbody>
@@ -181,16 +183,17 @@
       <tr><td>自治州</td><td>30</td><td>如延边、大理、伊犁</td></tr>
       <tr><td>地区</td><td>7</td><td>大兴安岭、阿里、阿克苏、喀什、和田、塔城、阿勒泰</td></tr>
       <tr><td>盟</td><td>3</td><td>兴安盟、锡林郭勒盟、阿拉善盟</td></tr>
-      <tr><td><strong>地级行政区合计</strong></td><td><strong>333</strong></td><td></td></tr>
+      <tr><td><strong>大陆地级行政区合计</strong></td><td><strong>333</strong></td><td></td></tr>
       <tr><td>省直辖县级单位</td><td>30</td><td>河南济源；湖北仙桃、潜江、天门、神农架林区；海南五指山、琼海、文昌、万宁、东方及定安、屯昌、澄迈、临高、白沙、昌江、乐东、陵水、保亭、琼中；新疆兵团石河子、阿拉尔、图木舒克、五家渠、北屯、铁门关、双河、可克达拉、昆玉、胡杨河</td></tr>
-      <tr><td>直辖市、特别行政区、台湾</td><td>7</td><td>北京、天津、上海、重庆、香港、澳门、台湾各算一个，不再细分到区县</td></tr>
-      <tr><td><strong>总计</strong></td><td><strong>370</strong></td><td></td></tr>
+      <tr><td>直辖市、特别行政区</td><td>6</td><td>北京、天津、上海、重庆、香港、澳门各算一个，不再细分到区县</td></tr>
+      <tr><td>台湾第一层级地方自治团体</td><td>22</td><td>6 直辖市（台北、新北、桃园、台中、台南、高雄）、3 市（基隆、新竹市、嘉义市）、13 县（新竹县、苗栗、彰化、南投、云林、嘉义县、屏东、宜兰、花莲、台东、澎湖、金门、连江）</td></tr>
+      <tr><td><strong>总计</strong></td><td><strong>391</strong></td><td></td></tr>
     </tbody>
   </table>
   <p>县级市不单独计算：昆山、张家港属于苏州，义乌属于金华，标记所在的地级市即可。直辖市也不细分区县，去过北京任何一个区都算去过北京。</p>
 
   <h3>和"中国制霸"有什么不同？</h3>
-  <p>常见的"中国制霸"以省为单位标记；城市制霸细化到 370 座城市，并且可以放大到每个省逐个标记城市、导出单省足迹图。</p>
+  <p>常见的"中国制霸"以省为单位标记；城市制霸细化到 391 座城市（含台湾 22 县市），并且支持轨迹自动导入、放大到每个省逐个标记城市、导出单省足迹图。</p>
 
   <h3>我的数据保存在哪里？</h3>
   <p>数据只保存在你自己的浏览器里，不上传任何服务器。换设备或清理浏览器数据前，可以在统计卡片里点"导出"保存为 JSON 文件，之后在新设备上点"导入"恢复。</p>
@@ -210,17 +213,13 @@
   <p>不需要。城市制霸完全免费，无需注册登录。</p>
 
   <h3>发现了 bug，或者有新功能、改进建议？</h3>
-  <p>欢迎在 <a href="https://github.com/IdealistYu/china-ex-city/issues">GitHub</a> 上提交 issue，或者发邮件到 <a href="mailto:info@loveyou.moe">info@loveyou.moe</a> 联系开发者。</p>
-
-  <h3 id="donate">想支持一下作者？</h3>
-  <p>城市制霸免费、无广告，由作者业余时间维护。如果它帮你记下了旅途，欢迎请作者喝杯奶茶：打开微信「扫一扫」下面的赞赏码即可。</p>
-  <img class="pay-code" src="/pay/zan.jpg" alt="微信赞赏码" width="516" height="516" loading="lazy">
+  <p>欢迎在 <a href="https://github.com/calcxx/china-ex-city/issues">GitHub</a> 上提交 issue 或 PR。</p>
 
   <p><a class="cta" href="/">开始标记我的城市 →</a></p>
 
   <footer>
-    <p>城市制霸 · <a href="https://china.loveyou.moe/">china.loveyou.moe</a> · <a href="https://github.com/IdealistYu/china-ex-city">GitHub</a></p>
-    <p>灵感来自 itorr/china-ex。地图边界数据来自阿里 DataV GeoAtlas，行政区划以数据采集时为准。</p>
+    <p>城市制霸 · <a href="https://cn-footprint.pages.dev/">cn-footprint.pages.dev</a> · <a href="https://github.com/calcxx/china-ex-city">GitHub</a></p>
+    <p>基于 <a href="https://github.com/IdealistYu/china-ex-city">IdealistYu/china-ex-city</a> 二次开发，灵感来自 itorr/china-ex。地图边界数据来自阿里 DataV GeoAtlas 与 taiwan-atlas（MIT）。</p>
   </footer>
 </main>
 </body>

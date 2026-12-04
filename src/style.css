@@ -600,49 +600,6 @@ html:not([data-mode="view"]) :is(#view-head, #view-ach, #view-cta) { display: no
   #view-cta p { margin-top: 6px; }
 }
 
-/* ============ 独立访客数（统计卡片底部） ============ */
-/* 一行短句，与上方导出 / 导入按钮用虚线隔开，作为卡片落款；不换行 */
-.visits { margin: 0; padding-top: 8px; border-top: 1.5px dashed var(--divider); min-height: 1.6em; line-height: 1.6; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.visits b {
-  --visits-color: #e2672e; /* 数字颜色：暖橙 */
-  margin: 0 2px; color: var(--visits-color); font-size: 15px; font-weight: bold; font-variant-numeric: tabular-nums;
-}
-/* 里程表：每位数字一列 0～9（重复三遍），从第一遍的 0 滚到第三遍的目标数字；个位最先停，高位依次延后。
-   列盒子隐藏溢出，浏览器以盒子底边对齐基线；下移一个字体下沉量（0.23em），数字基线才与文字基线重合（下端对齐） */
-.odo { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; vertical-align: -.23em; }
-.odo-col { display: flex; flex-direction: column; width: .54em; text-align: center; white-space: normal; word-break: break-all; line-height: 1.2em;
-  transform: translateY(0); transition: transform calc(1.1s + var(--i) * .18s) cubic-bezier(.2, .7, .15, 1); }
-.visits b.done .odo-col { transform: translateY(calc((20 + var(--d)) * -1.2em)); }
-.visits b.wait { opacity: .55; } /* 数字到达前 / 请求失败时的占位符 */
-.visits .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 只给读屏软件读的数字 */
-[data-mode="view"] .visits, #panel.collapsed .visits { display: none; }
-@media (prefers-reduced-motion: reduce) { .odo-col { transition: none; } }
-
-/* ============ 打赏 ============ */
-/* 面板底部一行：访客数 + 打赏入口，放不下时换行 */
-.panel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding-top: 8px; border-top: 1.5px dashed var(--divider); }
-.panel-foot .visits { padding-top: 0; border-top: 0; }
-#donate {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 9px 2px 6px;
-  border: 1.5px solid var(--ink); border-radius: 6px; background: var(--l4); color: var(--ink); font-size: 12px;
-  box-shadow: 1.5px 2px 0 var(--shadow); transition: transform .1s, box-shadow .1s;
-}
-/* 奶茶杯：白杯身、奶茶色液面、珍珠、吸管 */
-#donate svg { width: 18px; height: 18px; fill: #fff; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#donate svg .tea { fill: #e9c79b; stroke: none; }
-#donate svg .boba { fill: var(--ink); stroke: none; }
-#donate svg .straw { stroke-width: 1.9; }
-#donate:active { transform: translate(1px, 1px); box-shadow: .5px 1px 0 var(--shadow); }
-@media (hover: hover) { #donate:hover { filter: brightness(1.04); } }
-@media (pointer: coarse) { #donate { padding: 4px 12px 4px 8px; font-size: 13px; } }
-[data-mode="view"] .panel-foot, #panel.collapsed .panel-foot { display: none; }
-
-#donate-dialog { width: min(360px, calc(100vw - 32px)); }
-.donate-lead { color: var(--muted); }
-.donate-code { margin: 4px 0 12px; text-align: center; }
-.donate-code img { display: block; width: 200px; height: 200px; margin: 0 auto; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
-.donate-code figcaption { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; } /* 与分享弹窗的提示框同款 */
-
 /* ============ 足迹自动导入弹窗（GPX / CSV / FWSS） ============ */
 #footprint-dialog {
   width: min(680px, calc(100vw - 24px));

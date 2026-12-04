@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://china.loveyou.moe/sitemap.xml
+Sitemap: https://cn-footprint.pages.dev/sitemap.xml

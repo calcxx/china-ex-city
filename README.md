@@ -2,7 +2,7 @@
 
 标记你去过的每一座中国城市，生成属于你的城市足迹地图。
 
-**在线使用：[china.loveyou.moe](https://china.loveyou.moe)**
+**在线使用：[cn-footprint.pages.dev](https://cn-footprint.pages.dev)**
 
 <p align="center"><img src="docs/readme/country.jpg" alt="全国视图：去过的城市按等级上色，左下角是分数与各等级统计" width="720"></p>
 
@@ -111,4 +111,4 @@ npm run build
 
 ## 其他
 
-灵感来自 [itorr/china-ex](https://github.com/itorr/china-ex)。代码以 [MIT](LICENSE) 许可证开源，字体与地图数据的授权见 [NOTICE](NOTICE)。
+基于 [IdealistYu/china-ex-city](https://github.com/IdealistYu/china-ex-city) 二次开发，灵感来自 [itorr/china-ex](https://github.com/itorr/china-ex)。代码以 [MIT](LICENSE) 许可证开源，字体与地图数据的授权见 [NOTICE](NOTICE)。

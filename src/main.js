@@ -1,6 +1,5 @@
 // 入口：地图与视图切换（全国 ⇄ 省）、路由、标记交互、侧栏
 // 其余界面各自成模块：picker.js（等级弹窗）、locator.js（搜索定位）、image-ui.js（保存图片）、backup-ui.js（数据备份）
-import { inject } from '@vercel/analytics';
 import './card.css';
 import { LEVELS, levelOf, levelButtons, tally } from './levels.js';
 import { getLevel, setLevel, allLevels, onChange, viewing } from './store.js';
@@ -18,9 +17,7 @@ import './backup-ui.js';
 import { initFootprintUI } from './footprint-ui.js';
 import { ACHIEVEMENTS_HASH } from './achievements-ui.js';
 import './share-ui.js';
-import './donate-ui.js';
 import './view-ui.js';
-import { initVisits } from './visits.js';
 import { $, narrowScreen } from './dom.js';
 
 const svg = $('#map');
@@ -32,11 +29,6 @@ const PROV_LABEL_ZOOM = 2; // 全国视图放大到几倍后显示省名、换�
 const MAX_ZOOM = { country: 12, province: 4 }; // 相对 home 视图的最大放大倍数
 
 // ---------- 初始化 ----------
-// 仅在原 Vercel 域名启用 Vercel Web Analytics，避免自部署时 /_vercel/insights 404
-if (location.hostname.endsWith('loveyou.moe') || location.hostname.endsWith('.vercel.app')) {
-  inject();
-}
-
 for (const l of LEVELS) if (l.value) root.style.setProperty(`--l${l.value}`, l.color);
 
 buildMap(svg);
@@ -606,6 +598,3 @@ route();
 const preloadFine = () => loadFine().then(syncDetail).catch(() => { /* 加载失败就一直用粗略版 */ });
 if ('requestIdleCallback' in window) requestIdleCallback(preloadFine, { timeout: 2000 });
 else setTimeout(preloadFine, 500);
-
-// 独立访客数（Vercount）：等首屏稳定后再请求，不影响加载速度；数字到达前显示占位符
-addEventListener('load', () => setTimeout(initVisits, 600), { once: true });
