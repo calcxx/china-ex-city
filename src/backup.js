@@ -3,7 +3,7 @@ import { LEVELS } from './levels.js';
 import { units, unitByCode, provinceByCode } from './map.js';
 
 const VERSION = 1;
-const HELP = 'level 可填 1~5 或等级名称：居住/短居/游玩/出差/路过；删掉一行即取消标记；code 可省略，按 name 匹配';
+const HELP = 'level 可填 1~5 或等级名称：居住/住宿/游玩/休息/路过；删掉一行即取消标记；code 可省略，按 name 匹配';
 
 const today = () => {
   const d = new Date();
@@ -39,7 +39,11 @@ for (const u of units) {
   byName.set(u.name, u);
   byName.set(u.short, u);
 }
-const levelByName = new Map(LEVELS.filter(l => l.value).map(l => [l.name, l.value]));
+const levelByName = new Map([
+  ...LEVELS.filter(l => l.value).map(l => [l.name, l.value]),
+  // 兼容旧版备份与带“过”字写法
+  ['居住过', 5], ['住宿过', 4], ['短居', 4], ['游玩过', 3], ['休息过', 2], ['出差', 2],
+]);
 
 const parseLevel = v => {
   if (typeof v === 'string') v = v.trim();

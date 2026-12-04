@@ -6,7 +6,7 @@
   <script>if (location.hash.startsWith('#/s/')) document.documentElement.dataset.mode = 'view';</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>城市制霸 - 标记你去过的中国城市，生成城市足迹地图</title>
-  <meta name="description" content="标记你去过的每一座中国城市，按居住、短居、游玩、出差、路过给城市上色，生成你的城市足迹地图">
+  <meta name="description" content="标记你去过的每一座中国城市，按居住、住宿、游玩、休息、路过给城市上色，生成你的城市足迹地图">
   <meta name="keywords" content="城市制霸,中国制霸,足迹地图,去过的城市,旅行足迹,城市打卡,中国地图涂色,旅行地图生成">
   <meta name="theme-color" content="#f3efe6">
   <!-- 结构化数据：让搜索引擎识别为免费的网页工具 -->
@@ -16,7 +16,7 @@
     "@type": "WebApplication",
     "name": "城市制霸",
     "url": "https://china.loveyou.moe/",
-    "description": "在中国地图上标记你去过的 391 座城市（含台湾现行 22 县市），按居住、短居、游玩、出差、路过上色，生成全国或单省的城市足迹地图。",
+    "description": "在中国地图上标记你去过的 391 座城市（含台湾现行 22 县市），按居住、住宿、游玩、休息、路过上色，生成全国或单省的城市足迹地图。",
     "applicationCategory": "TravelApplication",
     "operatingSystem": "Any",
     "inLanguage": "zh-CN",
@@ -32,7 +32,7 @@
   <meta property="og:site_name" content="城市制霸">
   <meta property="og:url" content="https://china.loveyou.moe/">
   <meta property="og:title" content="城市制霸 · 标记你去过的每一座中国城市">
-  <meta property="og:description" content="391 座城市（含台湾 22 县市），按居住、短居、游玩、出差、路过涂色，一键生成你的城市足迹地图。">
+  <meta property="og:description" content="391 座城市（含台湾 22 县市），按居住、住宿、游玩、休息、路过涂色，一键生成你的城市足迹地图。">
   <meta property="og:image" content="https://china.loveyou.moe/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -40,7 +40,7 @@
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="城市制霸 · 标记你去过的每一座中国城市">
-  <meta name="twitter:description" content="391 座城市（含台湾 22 县市），按居住、短居、游玩、出差、路过涂色，一键生成你的城市足迹地图。">
+  <meta name="twitter:description" content="391 座城市（含台湾 22 县市），按居住、住宿、游玩、休息、路过涂色，一键生成你的城市足迹地图。">
   <meta name="twitter:image" content="https://china.loveyou.moe/og.jpg">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -281,14 +281,13 @@
           <details class="fp-rules-details">
             <summary>自定义分级阈值与判定规则说明</summary>
             <p class="fp-rules-note">
-              轨迹不含主观标签，系统按北京时间（UTC+8）驻留过夜天数与低速活动时长（≤ 12.6 km/h，自动过滤夜间过境列车与航线）自动推导五级分类，并支持在下方逐城微调：
+              按北京时间（UTC+8）驻留过夜天数与低速活动时长（≤ 12.6 km/h，自动过滤夜间过境列车与航线）自动判定五级（居住 / 住宿 / 游玩 / 休息 / 路过），并支持在下方逐城微调：
             </p>
             <div class="fp-thresh-grid">
-              <label>居住（5分）过夜 ≥ <input type="number" id="fp-th-lived" min="1" max="3650" step="10"> 晚</label>
-              <label>短居（4分）过夜 ≥ <input type="number" id="fp-th-short" min="1" max="365" step="5"> 晚</label>
-              <label>有效过夜（23:00–06:00 驻留）≥ <input type="number" id="fp-th-night-h" min="1.5" max="7" step="0.5"> 小时</label>
-              <label>游玩（3分）单日慢速 ≥ <input type="number" id="fp-th-travel" min="15" max="1440" step="15"> 分钟（或过夜 ≥ 2 晚）</label>
-              <label>出差/短停（2分）单日慢速 ≥ <input type="number" id="fp-th-brief" min="5" max="480" step="5"> 分钟（或短停 1 晚）</label>
+              <label>居住（5分）最少过夜 ≥ <input type="number" id="fp-th-lived" min="1" max="3650" step="5"> 晚</label>
+              <label>住宿（4分）夜间驻留（23:00–06:00）≥ <input type="number" id="fp-th-night-h" min="1.5" max="7" step="0.5"> 小时</label>
+              <label>游玩（3分）单日慢速 ≥ <input type="number" id="fp-th-visit" min="10" max="1440" step="5"> 分钟</label>
+              <label>休息（2分）单日慢速 ≥ <input type="number" id="fp-th-rest" min="1" max="240" step="1"> 分钟</label>
             </div>
           </details>
         </div>
@@ -323,7 +322,7 @@
   <noscript>
     <div class="noscript">
       <h1>城市制霸：标记你去过的每一座中国城市</h1>
-      <p>免费的在线足迹地图工具：在中国地图上标记去过的 391 座城市（含台湾 22 县市），按居住、短居、游玩、出差、路过五个等级上色，自动统计分数、解锁成就，生成全国或单省的足迹分享图，并可通过链接分享给朋友查看。无需注册，数据只保存在你自己的浏览器里。</p>
+      <p>免费的在线足迹地图工具：在中国地图上标记去过的 391 座城市（含台湾 22 县市），按居住、住宿、游玩、休息、路过五个等级上色，自动统计分数、解锁成就，生成全国或单省的足迹分享图，并可通过链接分享给朋友查看。无需注册，数据只保存在你自己的浏览器里。</p>
       <p>城市制霸需要开启 JavaScript 才能使用。<a href="about.html">查看使用说明</a></p>
     </div>
   </noscript>

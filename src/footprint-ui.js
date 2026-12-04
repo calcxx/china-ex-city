@@ -6,7 +6,7 @@ import { RULE_PRESETS, classifyCities } from './footprint-core.js';
 import { toast } from './toast.js';
 import { $ } from './dom.js';
 
-const SHORT_LABELS = { 5: '居', 4: '短', 3: '游', 2: '差', 1: '路', 0: '略' };
+const SHORT_LABELS = { 5: '居', 4: '住', 3: '游', 2: '休', 1: '路', 0: '略' };
 const LEVEL_COLORS = Object.fromEntries(LEVELS.map((l) => [l.value, l.color]));
 const LEVEL_NAMES = Object.fromEntries(LEVELS.map((l) => [l.value, l.name]));
 
@@ -27,21 +27,13 @@ const formatDuration = (min) => {
 const formatReason = (item) => {
   switch (item.reasonKey) {
     case 'lived':
-      return item.nights > 0
-        ? `过夜 ${item.nights} 晚 · 到访 ${item.distinctDays} 天（跨 ${item.spanDays} 天）`
-        : `到访 ${item.distinctDays} 天（跨 ${item.spanDays} 天）`;
-    case 'shortStay':
-      return item.nights > 0
-        ? `过夜 ${item.nights} 晚 · 活跃 ${item.activeDays} 天`
-        : `活跃停留 ${item.activeDays} 天`;
-    case 'travel':
-      return item.nights > 0
-        ? `过夜 ${item.nights} 晚 · 单日慢速 ${formatDuration(item.maxDailySlowMin)}`
-        : `单日慢速 ${formatDuration(item.maxDailySlowMin)} · 累计 ${formatDuration(item.totalSlowMin)}`;
-    case 'brief':
-      return item.nights > 0
-        ? `过夜 ${item.nights} 晚（短暂停留）`
-        : `慢速停留 ${formatDuration(item.maxDailySlowMin)}`;
+      return `过夜 ${item.nights} 晚 · 到访 ${item.distinctDays} 天（跨 ${item.spanDays} 天）`;
+    case 'stayed':
+      return `过夜 ${item.nights} 晚 · 单日慢速 ${formatDuration(item.maxDailySlowMin)}`;
+    case 'visited':
+      return `单日慢速 ${formatDuration(item.maxDailySlowMin)} · 累计 ${formatDuration(item.totalSlowMin)}`;
+    case 'rested':
+      return `短暂停留 ${formatDuration(item.maxDailySlowMin)}（${item.groundPoints} 点）`;
     case 'fwss':
       return `FWSS 迷雾覆盖（约 ${item.fwssPixels.toLocaleString()} 像素，无时间信息）`;
     case 'flight':
@@ -100,10 +92,9 @@ export function initFootprintUI() {
 
   const threshInputs = {
     livedNights: $('#fp-th-lived'),
-    shortStayNights: $('#fp-th-short'),
     nightMinHours: $('#fp-th-night-h'),
-    travelMinMinutes: $('#fp-th-travel'),
-    briefMinMinutes: $('#fp-th-brief'),
+    visitMinMinutes: $('#fp-th-visit'),
+    restMinMinutes: $('#fp-th-rest'),
   };
 
   let worker = null;
@@ -154,10 +145,9 @@ export function initFootprintUI() {
   const syncThresholdInputs = () => {
     ignoreFlightsCb.checked = Boolean(customRules.ignoreFlights);
     threshInputs.livedNights.value = customRules.livedNights;
-    threshInputs.shortStayNights.value = customRules.shortStayNights;
     threshInputs.nightMinHours.value = customRules.nightMinHours;
-    threshInputs.travelMinMinutes.value = customRules.travelMinMinutes;
-    threshInputs.briefMinMinutes.value = customRules.briefMinMinutes;
+    threshInputs.visitMinMinutes.value = customRules.visitMinMinutes;
+    threshInputs.restMinMinutes.value = customRules.restMinMinutes;
     for (const btn of presetBtns) {
       const isAct = btn.dataset.fpPreset === activePreset;
       btn.classList.toggle('active', isAct);

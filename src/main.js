@@ -594,6 +594,7 @@ onChange((code, level) => {
 });
 
 // ---------- 启动 ----------
+import('./fonts/name.css').catch(() => {});
 initFootprintUI();
 renderStats();
 root.dataset.view = 'country';

@@ -1,10 +1,10 @@
-// 等级定义（沿用 china-ex 的五级 + 未去过）。颜色只在这里定义，main.js 启动时写成 CSS 变量 --l1…--l5
+// 等级定义（与 jp-footprint 保持一致的五级 + 未去过）。颜色只在这里定义，main.js 启动时写成 CSS 变量 --l1…--l5
 export const LEVELS = [
-  { value: 5, name: '居住', color: '#FF7E7E', hint: '住过一年以上' },
-  { value: 4, name: '短居', color: '#FFB57E', hint: '住过一个月以上' },
-  { value: 3, name: '游玩', color: '#FFE57E', hint: '旅行过' },
-  { value: 2, name: '出差', color: '#A8FFBE', hint: '去过但没怎么玩' },
-  { value: 1, name: '路过', color: '#88AEFF', hint: '路过或经停' },
+  { value: 5, name: '居住', color: '#FF7E7E', hint: '曾长期居住生活' },
+  { value: 4, name: '住宿', color: '#FFB57E', hint: '曾留宿至少一晚' },
+  { value: 3, name: '游玩', color: '#FFE57E', hint: '观光、游览或用餐' },
+  { value: 2, name: '休息', color: '#A8FFBE', hint: '换乘或短暂停留' },
+  { value: 1, name: '路过', color: '#88AEFF', hint: '乘车或经停经过' },
   { value: 0, name: '没去过', color: '#FFFFFF', hint: '' },
 ];
 

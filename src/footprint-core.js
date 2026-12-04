@@ -1593,47 +1593,38 @@ export function analyzeChinaPoints(pointBuf, spatialIndex, onProgress = null, fw
   };
 }
 
-// --- China 5-Tier Rule Presets (5 居住 / 4 短居 / 3 游玩 / 2 出差 / 1 路过) ---
+// --- 5-Tier Rule Presets aligned with jp-footprint (5 居住 / 4 住宿 / 3 游玩 / 2 休息 / 1 路过) ---
 
 export const RULE_PRESETS = {
   standard: {
     ignoreFlights: true,
-    livedNights: 120,
-    livedDays: 180,
-    livedSpanDays: 270,
-    shortStayNights: 20,
-    shortStayActiveDays: 25,
+    livedNights: 30,
+    livedSpanNights: 15,
+    livedSpanDays: 60,
     nightMinHours: 4.0,
-    travelNights: 2,
-    travelMinMinutes: 180,
-    travelTotalMinutes: 300,
-    briefMinMinutes: 30,
+    visitMinMinutes: 45,
+    visitTotalMinutes: 90,
+    restMinMinutes: 8,
   },
   strict: {
     ignoreFlights: true,
-    livedNights: 180,
-    livedDays: 240,
-    livedSpanDays: 330,
-    shortStayNights: 30,
-    shortStayActiveDays: 35,
+    livedNights: 60,
+    livedSpanNights: 30,
+    livedSpanDays: 90,
     nightMinHours: 5.0,
-    travelNights: 2,
-    travelMinMinutes: 240,
-    travelTotalMinutes: 420,
-    briefMinMinutes: 60,
+    visitMinMinutes: 90,
+    visitTotalMinutes: 180,
+    restMinMinutes: 15,
   },
   relaxed: {
     ignoreFlights: true,
-    livedNights: 60,
-    livedDays: 100,
-    livedSpanDays: 180,
-    shortStayNights: 10,
-    shortStayActiveDays: 14,
+    livedNights: 14,
+    livedSpanNights: 10,
+    livedSpanDays: 30,
     nightMinHours: 3.0,
-    travelNights: 1,
-    travelMinMinutes: 120,
-    travelTotalMinutes: 180,
-    briefMinMinutes: 15,
+    visitMinMinutes: 25,
+    visitTotalMinutes: 50,
+    restMinMinutes: 5,
   },
 };
 
@@ -1667,10 +1658,10 @@ export function classifyCities(analysis, customRules = {}) {
         reasonKey = 'flight';
       }
     } else if (!analysis.hasTimestamps) {
-      if (m.groundPoints >= 300) {
+      if (m.groundPoints >= 150) {
         level = 3;
         reasonKey = 'noTimeHigh';
-      } else if (m.groundPoints >= 40) {
+      } else if (m.groundPoints >= 25) {
         level = 2;
         reasonKey = 'noTimeMid';
       } else {
@@ -1684,34 +1675,28 @@ export function classifyCities(analysis, customRules = {}) {
 
       if (
         nights >= rules.livedNights ||
-        (m.distinctDays >= rules.livedDays && m.spanDays >= rules.livedSpanDays)
+        (nights >= rules.livedSpanNights && m.spanDays >= rules.livedSpanDays && m.activeDays >= 20)
       ) {
-        level = 5; // 居住（住过一年以上）
+        level = 5; // 居住（长期居住生活）
         reasonKey = 'lived';
+      } else if (nights >= 1) {
+        level = 4; // 住宿（留宿至少一晚）
+        reasonKey = 'stayed';
       } else if (
-        nights >= rules.shortStayNights ||
-        m.activeDays >= rules.shortStayActiveDays ||
-        (nights >= Math.max(10, Math.round(rules.shortStayNights * 0.7)) && m.spanDays >= 30)
+        m.maxDailySlowMin >= rules.visitMinMinutes ||
+        m.maxVisitSlowMin >= rules.visitMinMinutes ||
+        m.totalSlowMin >= rules.visitTotalMinutes
       ) {
-        level = 4; // 短居（住过一个月以上）
-        reasonKey = 'shortStay';
+        level = 3; // 游玩（观光、游览或用餐）
+        reasonKey = 'visited';
       } else if (
-        nights >= rules.travelNights ||
-        m.maxDailySlowMin >= rules.travelMinMinutes ||
-        m.maxVisitSlowMin >= rules.travelMinMinutes ||
-        m.totalSlowMin >= rules.travelTotalMinutes
+        m.maxDailySlowMin >= rules.restMinMinutes ||
+        m.maxVisitSlowMin >= rules.restMinMinutes
       ) {
-        level = 3; // 游玩（旅行过）
-        reasonKey = 'travel';
-      } else if (
-        nights >= 1 ||
-        m.maxDailySlowMin >= rules.briefMinMinutes ||
-        m.maxVisitSlowMin >= rules.briefMinMinutes
-      ) {
-        level = 2; // 出差（去过但没怎么玩）
-        reasonKey = 'brief';
+        level = 2; // 休息（换乘或短暂停留）
+        reasonKey = 'rested';
       } else {
-        level = 1; // 路过（路过或经停）
+        level = 1; // 路过（乘车或经停经过）
         reasonKey = 'passed';
       }
     }
