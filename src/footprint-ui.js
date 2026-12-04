@@ -108,6 +108,8 @@ export function initFootprintUI() {
 
   let worker = null;
   let workerReadyPromise = null;
+  let fullFontPromise = null;
+  const loadFullFont = () => (fullFontPromise ??= import('./fonts/name.css').catch(() => {}));
   let busy = false;
   let currentAnalysis = null;
   let currentFileReports = [];
@@ -381,6 +383,7 @@ export function initFootprintUI() {
 
   // --- Event Listeners ---
   const openDialog = () => {
+    loadFullFont();
     syncThresholdInputs();
     if (!currentAnalysis) resetToUpload();
     dialog.showModal();
@@ -509,4 +512,7 @@ export function initFootprintUI() {
   });
 
   syncThresholdInputs();
+  // 空闲时预载完整版得意黑分块表（只注册 @font-face，浏览器按需下载实际缺字分块）
+  if ('requestIdleCallback' in window) requestIdleCallback(() => loadFullFont(), { timeout: 2500 });
+  else setTimeout(() => loadFullFont(), 800);
 }

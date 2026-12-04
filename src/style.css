@@ -40,7 +40,7 @@
      见 src/fonts/name.css），得意黑也没有的字（生僻字、表情等）落到系统字体 */
   --font-system: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
   --font-name: 'CityEx Name', var(--font-system);
-  --font: 'CityEx Sans', 'CityEx Fallback', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font: 'CityEx Sans', 'CityEx Name', 'CityEx Fallback', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --panel-w: 264px;
   --gap: 16px;
   color-scheme: light;
